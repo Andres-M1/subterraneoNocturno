@@ -69,4 +69,6 @@ Modelo `Numero`: id, titulo, numero, fecha, descripcion, portadaUrl, pdfUrl, cre
 - Mensajes de error genéricos al público, sin detalles internos.
 
 ## Variables de entorno
-DATABASE_URL, BLOB_READ_WRITE_TOKEN, ADMIN_USER, ADMIN_PASSWORD_HASH, SESSION_SECRET
+- SUBTERRANEO_DB_DATABASE_URL: conexión de la app (con pooler)
+- SUBTERRANEO_DB_DATABASE_URL_UNPOOLED: conexión directa, solo para migraciones
+- BLOB_READ_WRITE_TOKEN, ADMIN_USER, ADMIN_PASSWORD_HASH, SESSION_SECRET

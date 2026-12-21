@@ -9,5 +9,6 @@ if (existsSync(".env.local")) {
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations" },
-  datasource: { url: process.env.DATABASE_URL },
+  // Las migraciones usan la conexión directa, sin pooler.
+  datasource: { url: process.env.SUBTERRANEO_DB_DATABASE_URL_UNPOOLED },
 });

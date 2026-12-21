@@ -2,9 +2,9 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 function crearCliente() {
-  const urlConexion = process.env.DATABASE_URL;
+  const urlConexion = process.env.SUBTERRANEO_DB_DATABASE_URL;
   if (!urlConexion) {
-    throw new Error("Falta la variable de entorno DATABASE_URL");
+    throw new Error("Falta la variable de entorno SUBTERRANEO_DB_DATABASE_URL");
   }
   return new PrismaClient({
     adapter: new PrismaPg({ connectionString: urlConexion }),
