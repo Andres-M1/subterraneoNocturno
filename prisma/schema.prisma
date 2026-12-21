@@ -18,3 +18,10 @@ model Numero {
   pdfUrl      String
   creadoEn    DateTime @default(now())
 }
+
+// Intentos de login por IP, para frenar fuerza bruta.
+model IntentoLogin {
+  ip       String   @id
+  cantidad Int
+  venceEn  DateTime
+}
