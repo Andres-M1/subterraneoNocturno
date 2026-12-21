@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Colores y tipografías del sitio: se cambian solo acá. Valores provisorios. */
+@theme {
+  --color-fondo: #0a0a0a;
+  --color-texto: #ededed;
+  --font-sans: system-ui, sans-serif;
+}

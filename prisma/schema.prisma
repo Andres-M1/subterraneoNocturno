@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// La URL de conexión se configura en prisma.config.ts.
+datasource db {
+  provider = "postgresql"
+}
+
+model Numero {
+  id          String   @id @default(uuid())
+  titulo      String
+  numero      Int      @unique
+  fecha       DateTime @db.Date
+  descripcion String
+  portadaUrl  String
+  pdfUrl      String
+  creadoEn    DateTime @default(now())
+}
