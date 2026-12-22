@@ -9,6 +9,8 @@ const politicaDeContenido = [
   `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
+  // El navegador sube los archivos directo a la API de Vercel Blob.
+  "connect-src 'self' https://vercel.com/api/blob/",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -28,6 +30,16 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  images: {
+    // Solo portadas de Vercel Blob; las sirve optimizadas Next (img-src 'self').
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+        pathname: "/portadas/**",
+      },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {
