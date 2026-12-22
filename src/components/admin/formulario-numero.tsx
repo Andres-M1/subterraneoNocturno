@@ -30,6 +30,7 @@ type ValoresIniciales = {
   descripcion: string;
   pdfUrl: string;
   portadaUrl: string;
+  linkDescarga: string | null;
 };
 
 type Props = {
@@ -213,6 +214,24 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
           accept="application/pdf"
           required={!esEdicion}
           className="min-h-11 py-2"
+        />
+      </label>
+
+      <label className="flex flex-col gap-1">
+        Link de descarga en Google Drive (opcional, PDF o zip)
+        <span id="ayuda-link-descarga" className="text-sm text-texto/70">
+          Compartilo como Cualquier persona con el enlace, Lector.
+        </span>
+        <input
+          name="linkDescarga"
+          type="url"
+          inputMode="url"
+          placeholder="https://drive.google.com/…"
+          pattern="https://drive\.google\.com/.*"
+          defaultValue={valoresIniciales?.linkDescarga ?? ""}
+          maxLength={500}
+          aria-describedby="ayuda-link-descarga"
+          className={estiloCampo}
         />
       </label>
 

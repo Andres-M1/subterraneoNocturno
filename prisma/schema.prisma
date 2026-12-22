@@ -9,14 +9,16 @@ datasource db {
 }
 
 model Numero {
-  id          String   @id @default(uuid())
-  titulo      String
-  numero      Int      @unique
-  fecha       DateTime @db.Date
-  descripcion String
-  portadaUrl  String
-  pdfUrl      String
-  creadoEn    DateTime @default(now())
+  id           String   @id @default(uuid())
+  titulo       String
+  numero       Int      @unique
+  fecha        DateTime @db.Date
+  descripcion  String
+  portadaUrl   String
+  pdfUrl       String
+  // Opcional: archivo para descargar (PDF o zip) alojado en Google Drive.
+  linkDescarga String?
+  creadoEn     DateTime @default(now())
 }
 
 // Intentos de login por IP, para frenar fuerza bruta.

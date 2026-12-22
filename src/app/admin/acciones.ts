@@ -48,11 +48,21 @@ async function guardarNumero(
     descripcion: formulario.get("descripcion") ?? "",
     pdfUrl: formulario.get("pdfUrl"),
     portadaUrl: formulario.get("portadaUrl"),
+    linkDescarga: formulario.get("linkDescarga") ?? "",
   });
   if (!datos.success) {
+    const fallaElLink = datos.error.issues.some(
+      (problema) => problema.path[0] === "linkDescarga",
+    );
+    if (fallaElLink) {
+      return {
+        error: "El link de descarga tiene que ser un enlace https de drive.google.com.",
+      };
+    }
     return { error: "Revisá los datos: falta algo o hay un valor inválido." };
   }
-  const { titulo, numero, fecha, descripcion, pdfUrl, portadaUrl } = datos.data;
+  const { titulo, numero, fecha, descripcion, pdfUrl, portadaUrl, linkDescarga } =
+    datos.data;
 
   try {
     const numeroActual = idNumero
@@ -92,6 +102,7 @@ async function guardarNumero(
       descripcion,
       pdfUrl,
       portadaUrl,
+      linkDescarga,
     };
     if (numeroActual) {
       await db.numero.update({ where: { id: numeroActual.id }, data: datosNumero });

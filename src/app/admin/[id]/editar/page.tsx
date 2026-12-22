@@ -44,6 +44,7 @@ async function ContenidoEditarNumero({ params }: PageProps<"/admin/[id]/editar">
           descripcion: numero.descripcion,
           pdfUrl: numero.pdfUrl,
           portadaUrl: numero.portadaUrl,
+          linkDescarga: numero.linkDescarga,
         }}
       />
     </>
