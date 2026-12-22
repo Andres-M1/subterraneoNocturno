@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,6 +15,10 @@ const formatoFecha = new Intl.DateTimeFormat("es-AR", {
   year: "numeric",
   timeZone: "UTC",
 });
+
+// Ocupa también la zona de la muesca y la barra inferior del iPhone:
+// el lector en pantalla completa deja margen con env(safe-area-inset-*).
+export const viewport: Viewport = { viewportFit: "cover" };
 
 async function buscarNumero(params: PageProps<"/numeros/[id]">["params"]) {
   const id = esquemaIdNumero.safeParse((await params).id);
@@ -82,7 +86,7 @@ async function ContenidoNumero({ params }: PageProps<"/numeros/[id]">) {
 
 export default function PaginaDetalleNumero(props: PageProps<"/numeros/[id]">) {
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-8 overflow-x-clip px-4 py-8">
+    <main className="mx-auto flex max-w-5xl flex-col gap-8 overflow-x-clip py-8 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
       <Link href="/numeros" className="inline-flex min-h-11 items-center self-start underline">
         Ver todos los números
       </Link>
