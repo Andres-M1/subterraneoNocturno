@@ -5,6 +5,7 @@ import {
   TIPOS_MIME_POR_TIPO,
   type TipoArchivo,
 } from "./archivos";
+import { hostDelStoreDeBlob } from "./host-blob";
 
 // Firmas (primeros bytes) que identifican el formato real de cada archivo.
 // No se confía en el tipo que declara el navegador.
@@ -23,12 +24,10 @@ function empiezaCon(bytes: Uint8Array, firma: number[]) {
   return firma.every((byte, indice) => bytes[indice] === byte);
 }
 
-// El token de Blob tiene la forma vercel_blob_rw_<idDelStore>_<secreto>.
 function hostDelStore() {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  const idDelStore = token?.split("_")[3];
-  if (!idDelStore) throw new Error("Falta o es inválida BLOB_READ_WRITE_TOKEN");
-  return `${idDelStore}.public.blob.vercel-storage.com`.toLowerCase();
+  const host = hostDelStoreDeBlob(process.env.BLOB_READ_WRITE_TOKEN);
+  if (!host) throw new Error("Falta o es inválida BLOB_READ_WRITE_TOKEN");
+  return host;
 }
 
 // Solo se aceptan URLs de nuestro store y de la carpeta que corresponde.
@@ -88,5 +87,16 @@ export async function borrarArchivos(urls: string[]) {
     await del(urls);
   } catch (error) {
     console.error("No se pudieron borrar archivos de Blob:", urls, error);
+  }
+}
+
+// Tamaño en bytes de un archivo de nuestro store, o null si no se puede saber.
+// El lector de PDF lo necesita para pedir el archivo por partes.
+export async function tamanoDeArchivo(url: string) {
+  try {
+    return (await head(url)).size;
+  } catch (error) {
+    console.error("No se pudo leer el tamaño de un archivo de Blob:", error);
+    return null;
   }
 }

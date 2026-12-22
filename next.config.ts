@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
+import { hostDelStoreDeBlob } from "./src/lib/host-blob";
 
 const esDesarrollo = process.env.NODE_ENV === "development";
+
+// Solo nuestro store de Blob, no cualquiera de Vercel.
+const hostBlob = hostDelStoreDeBlob(process.env.BLOB_READ_WRITE_TOKEN);
+if (!hostBlob) throw new Error("Falta o es inválida BLOB_READ_WRITE_TOKEN");
 
 // Next.js inserta scripts y estilos en línea en las páginas estáticas,
 // por eso hace falta 'unsafe-inline'. 'unsafe-eval' es solo para desarrollo.
@@ -9,8 +14,9 @@ const politicaDeContenido = [
   `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
-  // El navegador sube los archivos directo a la API de Vercel Blob.
-  "connect-src 'self' https://vercel.com/api/blob/",
+  // El navegador sube los archivos directo a la API de Vercel Blob
+  // y el lector pide el PDF por partes a nuestro store.
+  `connect-src 'self' https://vercel.com/api/blob/ https://${hostBlob}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
