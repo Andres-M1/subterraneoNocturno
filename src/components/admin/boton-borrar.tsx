@@ -10,7 +10,7 @@ export function BotonBorrar({ id, numero, titulo }: Props) {
 
   function confirmar(evento: FormEvent<HTMLFormElement>) {
     const confirmado = window.confirm(
-      `¿Borrar el número ${numero} «${titulo}»? También se borran su PDF y su portada. No se puede deshacer.`,
+      `¿Borrar el número ${numero} «${titulo}»? Se borran sus datos y su portada de la web. Los archivos de Google Drive y FlipHTML5 no se tocan. No se puede deshacer.`,
     );
     if (!confirmado) evento.preventDefault();
   }
