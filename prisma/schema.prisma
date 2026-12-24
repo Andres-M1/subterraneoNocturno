@@ -29,3 +29,21 @@ model IntentoLogin {
   cantidad Int
   venceEn  DateTime
 }
+
+// Recital de la agenda. "Próximo" o "anterior" se calcula con la fecha
+// de hoy en Argentina, no se guarda.
+model Recital {
+  id           String   @id @default(uuid())
+  // Bandas que tocan o título del recital.
+  titulo       String
+  fecha        DateTime @db.Date
+  // Opcional, "HH:MM" en hora de Argentina.
+  hora         String?
+  lugar        String
+  ciudad       String
+  flyerUrl     String
+  linkEntradas String?
+  creadoEn     DateTime @default(now())
+
+  @@index([fecha])
+}

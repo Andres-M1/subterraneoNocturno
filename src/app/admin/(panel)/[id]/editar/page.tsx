@@ -6,7 +6,7 @@ import { FormularioNumero } from "@/components/admin/formulario-numero";
 import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { esquemaIdNumero } from "@/lib/validaciones";
-import { editarNumero } from "../../acciones";
+import { editarNumero } from "@/app/admin/acciones";
 
 async function ContenidoEditarNumero({ params }: PageProps<"/admin/[id]/editar">) {
   await exigirAdmin();
@@ -48,7 +48,7 @@ async function ContenidoEditarNumero({ params }: PageProps<"/admin/[id]/editar">
 
 export default function PaginaEditarNumero(props: PageProps<"/admin/[id]/editar">) {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-8">
+    <main className="flex flex-col gap-8 py-2">
       <Link href="/admin" className="inline-flex min-h-11 items-center self-start underline">
         Volver al panel
       </Link>

@@ -125,3 +125,8 @@ html:has(.panel-menu[open]) {
     translate: none !important;
   }
 }
+
+/* Visor del flyer en grande (<dialog>): fondo oscurecido. */
+.visor-flyer::backdrop {
+  background: rgb(0 0 0 / 0.88);
+}

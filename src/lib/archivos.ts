@@ -1,22 +1,31 @@
 // Reglas de archivos compartidas entre el navegador y el servidor.
 // El servidor las vuelve a comprobar siempre: lo del navegador es solo comodidad.
 
-// Los PDF ya no se suben: solo la portada.
-export type TipoArchivo = "portada";
+// Solo se suben imágenes (los PDF viven en Google Drive).
+export type TipoArchivo = "portada" | "flyer";
+
+export const TIPOS_ARCHIVO: TipoArchivo[] = ["portada", "flyer"];
 
 const MEGABYTE = 1024 * 1024;
 
 export const TAMANO_MAXIMO_POR_TIPO: Record<TipoArchivo, number> = {
   portada: 5 * MEGABYTE,
+  flyer: 5 * MEGABYTE,
 };
+
+// Tamaño máximo de la imagen ORIGINAL que se acepta en el navegador:
+// después se achica y la que se sube tiene que entrar en el límite de arriba.
+export const TAMANO_MAXIMO_ORIGINAL = 30 * MEGABYTE;
 
 // Sin SVG: puede contener scripts.
 export const TIPOS_MIME_POR_TIPO: Record<TipoArchivo, string[]> = {
   portada: ["image/jpeg", "image/png", "image/webp"],
+  flyer: ["image/jpeg", "image/png", "image/webp"],
 };
 
 export const CARPETA_POR_TIPO: Record<TipoArchivo, string> = {
   portada: "portadas",
+  flyer: "flyers",
 };
 
 export const EXTENSION_POR_TIPO_MIME: Record<string, string> = {
@@ -33,4 +42,14 @@ export function rutaParaArchivo(tipo: TipoArchivo, tipoMime: string) {
 
 export function textoTamanoMaximo(tipo: TipoArchivo) {
   return `${TAMANO_MAXIMO_POR_TIPO[tipo] / MEGABYTE} MB`;
+}
+
+// Todas las rutas de subida posibles, por ejemplo "flyers/flyer.webp".
+export const RUTAS_DE_SUBIDA = TIPOS_ARCHIVO.flatMap((tipo) =>
+  TIPOS_MIME_POR_TIPO[tipo].map((tipoMime) => rutaParaArchivo(tipo, tipoMime)),
+);
+
+// Tipo de archivo según la carpeta de una ruta de subida ya validada.
+export function tipoDeRuta(ruta: string): TipoArchivo | null {
+  return TIPOS_ARCHIVO.find((tipo) => ruta.startsWith(`${CARPETA_POR_TIPO[tipo]}/`)) ?? null;
 }

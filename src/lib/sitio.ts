@@ -20,6 +20,7 @@ export const LINKS_EXTERNOS = {
 export const MENU_PRINCIPAL: { href: string; texto: string; icono?: NombreIcono }[] = [
   { href: "/", texto: "Inicio", icono: "inicio" },
   { href: "/numeros", texto: "Ediciones", icono: "ediciones" },
+  { href: "/agenda", texto: "Agenda", icono: "agenda" },
   { href: "/sobre", texto: "Sobre el zine", icono: "sobre" },
   { href: "/contacto", texto: "Contacto", icono: "contacto" },
 ];

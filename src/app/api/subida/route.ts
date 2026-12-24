@@ -1,11 +1,7 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { esAdmin } from "@/lib/auth";
-import {
-  TAMANO_MAXIMO_POR_TIPO,
-  TIPOS_MIME_POR_TIPO,
-  type TipoArchivo,
-} from "@/lib/archivos";
+import { TAMANO_MAXIMO_POR_TIPO, TIPOS_MIME_POR_TIPO, tipoDeRuta } from "@/lib/archivos";
 import { esquemaRutaSubida } from "@/lib/validaciones";
 
 const DURACION_TOKEN_MS = 10 * 60 * 1000;
@@ -29,8 +25,8 @@ export async function POST(request: Request) {
       request,
       body: cuerpo,
       onBeforeGenerateToken: async (rutaPedida) => {
-        esquemaRutaSubida.parse(rutaPedida);
-        const tipo: TipoArchivo = "portada";
+        const tipo = tipoDeRuta(esquemaRutaSubida.parse(rutaPedida));
+        if (!tipo) throw new Error("Ruta de subida inválida");
         return {
           allowedContentTypes: TIPOS_MIME_POR_TIPO[tipo],
           maximumSizeInBytes: TAMANO_MAXIMO_POR_TIPO[tipo],

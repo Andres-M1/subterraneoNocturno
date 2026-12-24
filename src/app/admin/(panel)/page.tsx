@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { borrarNumero } from "@/app/admin/acciones";
 import { BotonBorrar } from "@/components/admin/boton-borrar";
 import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { salir } from "./acciones";
 
 async function PanelAdmin() {
   await exigirAdmin();
@@ -12,14 +12,7 @@ async function PanelAdmin() {
 
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Panel del admin</h1>
-        <form action={salir}>
-          <button type="submit" className="min-h-11 cursor-pointer underline">
-            Cerrar sesión
-          </button>
-        </form>
-      </header>
+      <h1 className="text-2xl font-bold">Números</h1>
 
       <Link
         href="/admin/nuevo"
@@ -57,8 +50,9 @@ async function PanelAdmin() {
                   </Link>
                   <BotonBorrar
                     id={numero.id}
-                    numero={numero.numero}
-                    titulo={numero.titulo}
+                    accion={borrarNumero}
+                    textoBoton={`Borrar número ${numero.numero}`}
+                    mensajeConfirmacion={`¿Borrar el número ${numero.numero} «${numero.titulo}»? Se borran sus datos y su portada de la web. Los archivos de Google Drive y FlipHTML5 no se tocan. No se puede deshacer.`}
                   />
                 </div>
               </div>
@@ -72,7 +66,7 @@ async function PanelAdmin() {
 
 export default function PaginaAdmin() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-8">
+    <main className="flex flex-col gap-8 py-2">
       <Suspense>
         <PanelAdmin />
       </Suspense>

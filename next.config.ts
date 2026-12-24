@@ -31,14 +31,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
-    // Solo portadas de Vercel Blob; las sirve optimizadas Next (img-src 'self').
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "*.public.blob.vercel-storage.com",
-        pathname: "/portadas/**",
-      },
-    ],
+    // Solo imágenes de nuestras carpetas de Vercel Blob; las sirve
+    // optimizadas Next (img-src 'self').
+    remotePatterns: ["/portadas/**", "/flyers/**"].map((pathname) => ({
+      protocol: "https" as const,
+      hostname: "*.public.blob.vercel-storage.com",
+      pathname,
+    })),
   },
   turbopack: {
     rules: {

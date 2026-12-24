@@ -1,6 +1,5 @@
 "use client";
 
-import { upload } from "@vercel/blob/client";
 import {
   startTransition,
   useActionState,
@@ -9,12 +8,8 @@ import {
   type FormEvent,
 } from "react";
 import type { EstadoFormularioNumero } from "@/app/admin/acciones";
-import {
-  TAMANO_MAXIMO_POR_TIPO,
-  TIPOS_MIME_POR_TIPO,
-  rutaParaArchivo,
-  textoTamanoMaximo,
-} from "@/lib/archivos";
+import { TIPOS_MIME_POR_TIPO } from "@/lib/archivos";
+import { ErrorImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
 
 type AccionNumero = (
   estadoAnterior: EstadoFormularioNumero,
@@ -50,28 +45,17 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
   // se reutiliza la portada ya subida en vez de subirla otra vez.
   const urlsYaSubidas = useRef(new Map<File, string>());
 
-  function problemaDeLaPortada(archivo: File) {
-    if (!TIPOS_MIME_POR_TIPO.portada.includes(archivo.type)) {
-      return "La portada tiene que ser una imagen JPG, PNG o WebP.";
-    }
-    if (archivo.size > TAMANO_MAXIMO_POR_TIPO.portada) {
-      return `La portada pesa más de ${textoTamanoMaximo("portada")}. Probá con una imagen más liviana.`;
-    }
-  }
-
+  // Se achica en el navegador antes de subirla (ver imagen-navegador.ts).
   async function subirPortada(archivo: File) {
     const urlGuardada = urlsYaSubidas.current.get(archivo);
     if (urlGuardada) return urlGuardada;
 
-    const blobSubido = await upload(rutaParaArchivo("portada", archivo.type), archivo, {
-      access: "public",
-      handleUploadUrl: "/api/subida",
-      contentType: archivo.type,
-      onUploadProgress: ({ percentage }) =>
-        setProgresoSubida(`Subiendo la portada: ${Math.round(percentage)} %`),
-    });
-    urlsYaSubidas.current.set(archivo, blobSubido.url);
-    return blobSubido.url;
+    setProgresoSubida("Preparando la portada…");
+    const url = await prepararYSubirImagen(archivo, "portada", (porcentaje) =>
+      setProgresoSubida(`Subiendo la portada: ${porcentaje} %`),
+    );
+    urlsYaSubidas.current.set(archivo, url);
+    return url;
   }
 
   async function alEnviar(evento: FormEvent<HTMLFormElement>) {
@@ -85,16 +69,15 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
     let portadaUrl = valoresIniciales?.portadaUrl;
 
     if (archivoPortada && archivoPortada.size > 0) {
-      const problema = problemaDeLaPortada(archivoPortada);
-      if (problema) {
-        setErrorSubida(problema);
-        return;
-      }
       try {
         portadaUrl = await subirPortada(archivoPortada);
       } catch (error) {
         console.error(error);
-        setErrorSubida("No se pudo subir la portada. Probá de nuevo.");
+        setErrorSubida(
+          error instanceof ErrorImagen
+            ? error.message
+            : "No se pudo subir la portada. Probá de nuevo.",
+        );
         return;
       } finally {
         setProgresoSubida(undefined);
@@ -164,7 +147,7 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
       </label>
 
       <label className="flex flex-col gap-1">
-        Portada (JPG, PNG o WebP, hasta {textoTamanoMaximo("portada")})
+        Portada (JPG, PNG o WebP; se achica sola antes de subirla)
         {esEdicion && (
           <span className="text-sm text-texto/70">Dejalo vacío para mantener la actual.</span>
         )}

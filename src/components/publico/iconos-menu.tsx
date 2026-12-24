@@ -10,6 +10,13 @@ const DIBUJOS = {
       <path d="M9 7h6M9 10h6M9 13h4M3 7v14h12" />
     </>
   ),
+  // Entrada de recital
+  agenda: (
+    <>
+      <path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z" />
+      <path d="M15 6v12" strokeDasharray="2 2" />
+    </>
+  ),
   // Altavoz / amplificador
   sobre: (
     <>

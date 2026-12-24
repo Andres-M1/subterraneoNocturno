@@ -1,18 +1,22 @@
 "use client";
 
 import { useActionState, type FormEvent } from "react";
-import { borrarNumero } from "@/app/admin/acciones";
 
-type Props = { id: string; numero: number; titulo: string };
+type EstadoBorrar = { error?: string };
 
-export function BotonBorrar({ id, numero, titulo }: Props) {
-  const [estado, borrar, borrando] = useActionState(borrarNumero, {});
+type Props = {
+  id: string;
+  // Acción del servidor que borra (verifica la sesión por su cuenta).
+  accion: (estadoAnterior: EstadoBorrar, formulario: FormData) => Promise<EstadoBorrar>;
+  textoBoton: string;
+  mensajeConfirmacion: string;
+};
+
+export function BotonBorrar({ id, accion, textoBoton, mensajeConfirmacion }: Props) {
+  const [estado, borrar, borrando] = useActionState(accion, {});
 
   function confirmar(evento: FormEvent<HTMLFormElement>) {
-    const confirmado = window.confirm(
-      `¿Borrar el número ${numero} «${titulo}»? Se borran sus datos y su portada de la web. Los archivos de Google Drive y FlipHTML5 no se tocan. No se puede deshacer.`,
-    );
-    if (!confirmado) evento.preventDefault();
+    if (!window.confirm(mensajeConfirmacion)) evento.preventDefault();
   }
 
   return (
@@ -23,7 +27,7 @@ export function BotonBorrar({ id, numero, titulo }: Props) {
         disabled={borrando}
         className="min-h-11 cursor-pointer px-2 text-red-400 underline disabled:cursor-wait disabled:opacity-60"
       >
-        {borrando ? "Borrando…" : `Borrar número ${numero}`}
+        {borrando ? "Borrando…" : textoBoton}
       </button>
       {estado.error && <p role="alert">{estado.error}</p>}
     </form>

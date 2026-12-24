@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RUTAS_DE_SUBIDA } from "./archivos";
 
 export const esquemaLogin = z.object({
   usuario: z.string().trim().min(1).max(100),
@@ -105,10 +106,35 @@ export const esquemaNumero = z.object({
   linkFlipbook: esquemaLinkFlipbook,
 });
 
-// Ruta que pide el navegador para subir la portada, por ejemplo
-// "portadas/portada.webp" (ver rutaParaArchivo).
-export const esquemaRutaSubida = z.enum([
-  "portadas/portada.jpg",
-  "portadas/portada.png",
-  "portadas/portada.webp",
-]);
+// Ruta que pide el navegador para subir una imagen, por ejemplo
+// "portadas/portada.webp" o "flyers/flyer.jpg" (ver rutaParaArchivo).
+export const esquemaRutaSubida = z
+  .string()
+  .refine((ruta) => RUTAS_DE_SUBIDA.includes(ruta));
+
+// Link opcional a cualquier sitio https (por ejemplo, la venta de entradas).
+// Vacío se guarda como null.
+export const esquemaLinkHttpsOpcional = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((texto) => texto === "" || parsearUrlHttps(texto) !== null)
+  .transform((texto) => (texto ? new URL(texto).href : null));
+
+// Hora opcional "HH:MM" de <input type="time">. Vacía se guarda como null.
+const esquemaHoraOpcional = z
+  .string()
+  .trim()
+  .refine((texto) => texto === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(texto))
+  .transform((texto) => texto || null);
+
+export const esquemaRecital = z.object({
+  titulo: z.string().trim().min(1).max(200),
+  // Viene de <input type="date">: AAAA-MM-DD.
+  fecha: z.iso.date(),
+  hora: esquemaHoraOpcional,
+  lugar: z.string().trim().min(1).max(200),
+  ciudad: z.string().trim().min(1).max(100),
+  flyerUrl: z.url({ protocol: /^https$/ }).max(500),
+  linkEntradas: esquemaLinkHttpsOpcional,
+});
