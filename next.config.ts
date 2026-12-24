@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
   images: {
     // Solo imágenes de nuestras carpetas de Vercel Blob; las sirve
     // optimizadas Next (img-src 'self').
-    remotePatterns: ["/portadas/**", "/flyers/**"].map((pathname) => ({
+    remotePatterns: ["/portadas/**", "/flyers/**", "/bandas/**"].map((pathname) => ({
       protocol: "https" as const,
       hostname: "*.public.blob.vercel-storage.com",
       pathname,

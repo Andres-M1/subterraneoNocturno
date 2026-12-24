@@ -47,3 +47,22 @@ model Recital {
 
   @@index([fecha])
 }
+
+model Banda {
+  id                String   @id @default(uuid())
+  nombre            String
+  // El nombre en minúsculas, sin tildes ni espacios de más. Es único: así
+  // "Metallica", "metallica" y " METALLICA " cuentan como la misma banda.
+  nombreNormalizado String   @unique
+  // Logo o foto.
+  imagenUrl         String
+  pais              String
+  genero            String
+  descripcion       String
+  linkInstagram     String?
+  linkBandcamp      String?
+  linkSpotify       String?
+  linkYoutube       String?
+  linkSitioWeb      String?
+  creadoEn          DateTime @default(now())
+}

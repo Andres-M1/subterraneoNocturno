@@ -8,6 +8,7 @@ import { Suspense } from "react";
 const SECCIONES_PANEL = [
   { href: "/admin", texto: "Números" },
   { href: "/admin/agenda", texto: "Agenda" },
+  { href: "/admin/bandas", texto: "Bandas" },
 ] as const;
 
 function esSeccionActiva(rutaActual: string, href: string) {

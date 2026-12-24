@@ -17,6 +17,13 @@ const DIBUJOS = {
       <path d="M15 6v12" strokeDasharray="2 2" />
     </>
   ),
+  // Micrófono
+  bandas: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" />
+    </>
+  ),
   // Altavoz / amplificador
   sobre: (
     <>

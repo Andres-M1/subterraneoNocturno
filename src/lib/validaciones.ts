@@ -138,3 +138,51 @@ export const esquemaRecital = z.object({
   flyerUrl: z.url({ protocol: /^https$/ }).max(500),
   linkEntradas: esquemaLinkHttpsOpcional,
 });
+
+// Link opcional a un sitio puntual, validando el host exacto (o sus
+// subdominios si se indica). Vacío se guarda como null.
+function esquemaLinkDeSitio(hostsPermitidos: string[], aceptaSubdominios = false) {
+  return z
+    .string()
+    .trim()
+    .max(500)
+    .refine((texto) => {
+      if (texto === "") return true;
+      const url = parsearUrlHttps(texto);
+      if (!url) return false;
+      return hostsPermitidos.some(
+        (host) =>
+          url.hostname === host || (aceptaSubdominios && url.hostname.endsWith(`.${host}`)),
+      );
+    })
+    .transform((texto) => (texto ? new URL(texto).href : null));
+}
+
+export const esquemaBanda = z.object({
+  nombre: z.string().trim().min(1).max(120),
+  imagenUrl: z.url({ protocol: /^https$/ }).max(500),
+  pais: z.string().trim().min(1).max(80),
+  genero: z.string().trim().min(1).max(80),
+  descripcion: z.string().trim().min(1).max(5000),
+  linkInstagram: esquemaLinkDeSitio(["instagram.com", "www.instagram.com"]),
+  // Las páginas de Bandcamp son subdominios: nombre.bandcamp.com.
+  linkBandcamp: esquemaLinkDeSitio(["bandcamp.com"], true),
+  linkSpotify: esquemaLinkDeSitio(["open.spotify.com"]),
+  linkYoutube: esquemaLinkDeSitio([
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "music.youtube.com",
+    "youtu.be",
+  ]),
+  linkSitioWeb: esquemaLinkHttpsOpcional,
+});
+
+// Nombre visible de cada link, para los mensajes de error.
+export const NOMBRE_LINK_BANDA = {
+  linkInstagram: "Instagram",
+  linkBandcamp: "Bandcamp",
+  linkSpotify: "Spotify",
+  linkYoutube: "YouTube",
+  linkSitioWeb: "sitio web",
+} as const;
