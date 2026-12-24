@@ -1,0 +1,19 @@
+import { BarraLateral } from "@/components/publico/barra-lateral";
+import { BarraSuperior } from "@/components/publico/barra-superior";
+import { PieDePagina } from "@/components/publico/pie-de-pagina";
+
+// Marco de la parte pública. El panel (/admin) queda afuera de este layout.
+export default function LayoutPublico({ children }: LayoutProps<"/">) {
+  return (
+    <div className="font-texto">
+      <BarraLateral />
+      <BarraSuperior />
+      <div className="flex min-h-screen flex-col lg:pl-72">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8 lg:py-14">
+          {children}
+        </main>
+        <PieDePagina />
+      </div>
+    </div>
+  );
+}

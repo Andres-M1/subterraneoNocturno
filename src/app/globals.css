@@ -1,8 +1,31 @@
 @import "tailwindcss";
 
-/* Colores y tipografías del sitio: se cambian solo acá. Valores provisorios. */
+/* Colores y tipografías del sitio: se cambian solo acá. */
 @theme {
-  --color-fondo: #0a0a0a;
-  --color-texto: #ededed;
-  --font-sans: system-ui, sans-serif;
+  --color-fondo: #050505;
+  --color-superficie: #0d0d0d; /* fondos apenas más claros: tarjetas, campos */
+  --color-texto: #e6e1d8; /* hueso */
+  --color-apagado: #a8a39a; /* texto secundario (contraste ~8:1 sobre el fondo) */
+  --color-linea: #2b2b2b; /* líneas finas */
+  --color-linea-fuerte: #4a4a4a; /* bordes de botones y campos */
+  /* Rojo solo para detalles: líneas, marcas, títulos grandes. */
+  --color-acento: #e3231b;
+  /* El rojo base no llega a 4,5:1 sobre el fondo. Para texto chico en rojo
+     se usa esta versión un poco más clara (~5,6:1). */
+  --color-acento-texto: #f04a40;
+
+  /* Las variables las define next/font en src/app/layout.tsx. */
+  --font-titulo: var(--fuente-anton), Impact, "Arial Narrow", sans-serif;
+  --font-texto: var(--fuente-jetbrains), ui-monospace, monospace;
+}
+
+/* Controles nativos (fecha, archivos, barras de scroll) en modo oscuro. */
+html {
+  color-scheme: dark;
+}
+
+/* Foco visible en todo el sitio, también en el panel. */
+:focus-visible {
+  outline: 2px solid var(--color-acento-texto);
+  outline-offset: 2px;
 }

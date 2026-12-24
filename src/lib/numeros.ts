@@ -26,3 +26,25 @@ export async function obtenerNumeroPublico(id: string) {
     },
   });
 }
+
+// Todos los números para la parte pública, del más nuevo al más viejo.
+// Son pocos: se traen juntos y el buscador de Ediciones filtra en el navegador.
+export async function obtenerNumerosPublicos() {
+  "use cache";
+  cacheTag(ETIQUETA_NUMEROS);
+  cacheLife("max");
+
+  return db.numero.findMany({
+    orderBy: { numero: "desc" },
+    select: {
+      id: true,
+      titulo: true,
+      numero: true,
+      fecha: true,
+      descripcion: true,
+      portadaUrl: true,
+    },
+  });
+}
+
+export type NumeroPublico = Awaited<ReturnType<typeof obtenerNumerosPublicos>>[number];
