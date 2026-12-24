@@ -5,7 +5,7 @@ import { PieDePagina } from "@/components/publico/pie-de-pagina";
 // Marco de la parte pública. El panel (/admin) queda afuera de este layout.
 export default function LayoutPublico({ children }: LayoutProps<"/">) {
   return (
-    <div className="font-texto">
+    <div className="fondo-gastado font-texto">
       <BarraLateral />
       <BarraSuperior />
       <div className="flex min-h-screen flex-col lg:pl-72">

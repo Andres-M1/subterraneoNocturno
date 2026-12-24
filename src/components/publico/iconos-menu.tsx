@@ -1,0 +1,49 @@
+// Íconos de línea del menú (SVG propios, sin librerías). Para una sección
+// nueva, agregá su dibujo acá y usá su nombre en MENU_PRINCIPAL (src/lib/sitio.ts).
+const DIBUJOS = {
+  // Portal / entrada
+  inicio: <path d="M4 20V10l8-6 8 6v10M9 20v-6h6v6" />,
+  // Pila de ediciones
+  ediciones: (
+    <>
+      <rect x="6" y="3" width="12" height="16" rx="1" />
+      <path d="M9 7h6M9 10h6M9 13h4M3 7v14h12" />
+    </>
+  ),
+  // Altavoz / amplificador
+  sobre: (
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="1" />
+      <circle cx="12" cy="14" r="3.5" />
+      <path d="M9 7h6" />
+    </>
+  ),
+  // Sobre de carta
+  contacto: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="1" />
+      <path d="m3 6 9 7 9-7" />
+    </>
+  ),
+  // Para secciones nuevas sin dibujo propio
+  generico: <path d="M12 3 21 12 12 21 3 12Z" />,
+};
+
+export type NombreIcono = keyof typeof DIBUJOS;
+
+export function IconoMenu({ nombre }: { nombre: NombreIcono }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {DIBUJOS[nombre]}
+    </svg>
+  );
+}

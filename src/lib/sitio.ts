@@ -1,5 +1,7 @@
 // Configuración de la parte pública. Todo lo que se cambia seguido está acá.
 
+import type { NombreIcono } from "@/components/publico/iconos-menu";
+
 export const NOMBRE_SITIO = "Subterráneo Nocturno";
 
 // Textos marcados como provisorios en la página hasta tener los definitivos.
@@ -13,13 +15,14 @@ export const LINKS_EXTERNOS = {
 };
 
 // Menú principal. Para sumar una sección (por ejemplo, Bandas), agregá una
-// línea acá con la ruta de una página que ya exista.
-export const MENU_PRINCIPAL = [
-  { href: "/", texto: "Inicio" },
-  { href: "/numeros", texto: "Ediciones" },
-  { href: "/sobre", texto: "Sobre el zine" },
-  { href: "/contacto", texto: "Contacto" },
-] as const;
+// línea acá con la ruta de una página que ya exista. El ícono es opcional:
+// sin uno propio se usa "generico" (ver src/components/publico/iconos-menu.tsx).
+export const MENU_PRINCIPAL: { href: string; texto: string; icono?: NombreIcono }[] = [
+  { href: "/", texto: "Inicio", icono: "inicio" },
+  { href: "/numeros", texto: "Ediciones", icono: "ediciones" },
+  { href: "/sobre", texto: "Sobre el zine", icono: "sobre" },
+  { href: "/contacto", texto: "Contacto", icono: "contacto" },
+];
 
 // Una ruta está activa si es la misma o una subpágina (por ejemplo,
 // /numeros/<id> dentro de Ediciones). Inicio solo cuando es exactamente "/".

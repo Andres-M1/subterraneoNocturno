@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { anioDePublicacion } from "@/lib/fechas";
 import type { NumeroPublico } from "@/lib/numeros";
+import { estiloBotonSecundario, estiloTarjeta } from "./estilos";
 import { TarjetaNumero } from "./tarjeta-numero";
 
 type Props = { numeros: NumeroPublico[] };
@@ -53,11 +54,11 @@ export function BuscadorEdiciones({ numeros }: Props) {
   }
 
   const estiloCampo =
-    "min-h-11 w-full border border-linea-fuerte bg-superficie px-3 text-base text-texto placeholder:text-apagado";
+    "min-h-12 w-full rounded-sm border border-linea-fuerte bg-superficie-alta px-3 text-base text-texto placeholder:text-apagado hover:border-apagado";
 
   return (
     <div className="flex flex-col gap-8">
-      <search className="grid gap-4 sm:grid-cols-[1fr_12rem]">
+      <search className={`${estiloTarjeta} grid gap-4 p-4 sm:grid-cols-[1fr_12rem] sm:p-5`}>
         <div className="flex flex-col gap-2">
           <label htmlFor={idBusqueda} className="text-xs uppercase tracking-[0.2em] text-apagado">
             Buscar
@@ -100,7 +101,7 @@ export function BuscadorEdiciones({ numeros }: Props) {
       </p>
 
       {numerosFiltrados.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
           {numerosFiltrados.map((numero) => (
             <li key={numero.id}>
               <TarjetaNumero numero={numero} />
@@ -108,12 +109,12 @@ export function BuscadorEdiciones({ numeros }: Props) {
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col items-start gap-4 border border-linea p-6">
+        <div className={`${estiloTarjeta} flex flex-col items-start gap-4 p-6`}>
           <p>No hay ediciones que coincidan con la búsqueda.</p>
           <button
             type="button"
             onClick={limpiarBusqueda}
-            className="inline-flex min-h-11 cursor-pointer items-center border border-linea-fuerte px-5 text-sm uppercase tracking-[0.15em] hover:border-acento"
+            className={`${estiloBotonSecundario} cursor-pointer`}
           >
             Limpiar búsqueda
           </button>

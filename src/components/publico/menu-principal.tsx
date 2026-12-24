@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { MENU_PRINCIPAL, esRutaActiva } from "@/lib/sitio";
+import { IconoMenu } from "./iconos-menu";
 
 type Props = {
   // El menú del celular lo usa para cerrarse al elegir una opción.
@@ -26,7 +27,7 @@ function MenuConRutaActual({ alElegir }: Props) {
 
 function ListaMenu({ rutaActual, alElegir }: Props & { rutaActual: string | null }) {
   return (
-    <ul className="flex flex-col">
+    <ul className="flex flex-col gap-1">
       {MENU_PRINCIPAL.map((opcion) => {
         const activa = rutaActual !== null && esRutaActiva(rutaActual, opcion.href);
         return (
@@ -35,15 +36,13 @@ function ListaMenu({ rutaActual, alElegir }: Props & { rutaActual: string | null
               href={opcion.href}
               onClick={alElegir}
               aria-current={activa ? "page" : undefined}
-              className={`flex min-h-11 items-center gap-3 text-sm uppercase tracking-[0.15em] transition-colors ${
-                activa ? "text-acento-texto" : "text-texto hover:text-acento-texto"
+              className={`flex min-h-12 items-center gap-4 rounded-sm border-l-2 px-3 text-sm uppercase tracking-[0.15em] transition-colors ${
+                activa
+                  ? "border-acento bg-linear-to-r from-acento/15 to-transparent text-acento-texto"
+                  : "border-transparent text-texto hover:bg-superficie hover:text-acento-texto"
               }`}
             >
-              {/* Marca roja de la sección actual; ocupa lugar siempre para no mover el texto. */}
-              <span
-                aria-hidden="true"
-                className={`h-px w-4 ${activa ? "bg-acento" : "bg-transparent"}`}
-              />
+              <IconoMenu nombre={opcion.icono ?? "generico"} />
               {opcion.texto}
             </Link>
           </li>

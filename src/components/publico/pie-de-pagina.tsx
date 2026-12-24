@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { MENU_PRINCIPAL, NOMBRE_SITIO } from "@/lib/sitio";
 import { LinkInstagram } from "./link-instagram";
+import { SeparadorMetal } from "./separador-metal";
 import { TextoProvisorio } from "./texto-provisorio";
 
 export function PieDePagina() {
   return (
-    <footer className="border-t border-linea px-4 py-10 sm:px-8">
+    <footer className="bg-linear-to-b from-transparent to-black/60 px-4 pb-10 sm:px-8">
+      <div className="mb-10">
+        <SeparadorMetal />
+      </div>
       <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
         <div className="flex max-w-md flex-col gap-4">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-acento-texto">
-            {NOMBRE_SITIO} Zine
+          <p className="font-titulo text-2xl uppercase tracking-wide text-texto">
+            {NOMBRE_SITIO} <span className="text-acento">Zine</span>
           </p>
           <TextoProvisorio>
             <p className="text-sm leading-relaxed text-apagado">
