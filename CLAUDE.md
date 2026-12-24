@@ -20,7 +20,7 @@ Un único admin carga los números. El público solo lee.
 - Tailwind CSS
 - Postgres en Neon (desde el Marketplace de Vercel)
 - Prisma como ORM
-- Vercel Blob para PDF y portadas
+- Vercel Blob para las portadas (los PDF viven en Google Drive)
 - Zod para validar datos
 - Login admin propio: contraseña hasheada + cookie de sesión firmada
 - Deploy en Vercel
@@ -31,7 +31,7 @@ src/
   app/
     page.tsx              # Inicio: último número destacado
     numeros/page.tsx      # Listado de números
-    numeros/[id]/page.tsx # Detalle y lectura del PDF
+    numeros/[id]/page.tsx # Detalle con links a FlipHTML5 y Google Drive
     admin/page.tsx        # Panel del admin (protegido)
     admin/login/page.tsx  # Login
     api/                  # Rutas para subir y editar
@@ -64,7 +64,8 @@ Modelo `Numero`: id, titulo, numero, fecha, descripcion, portadaUrl, linkCarpeta
 - Verificar la sesión en CADA ruta de API y server action que escriba, no solo en el middleware.
 - Limitar intentos de login (rate limit) para frenar fuerza bruta.
 - Validar todo lo que entra con Zod.
-- Archivos: solo PDF e imágenes, chequear tipo real y tamaño máximo.
+- Archivos: solo imágenes de portada (JPG, PNG o WebP), chequear tipo real y tamaño máximo.
+- Links externos: solo Google Drive y fliphtml5.com, validando el host exacto.
 - Usar siempre Prisma para consultas, nunca SQL armado a mano.
 - Secretos solo en variables de entorno, .env.local en .gitignore.
 - Headers de seguridad en next.config (CSP, X-Frame-Options, etc.).
