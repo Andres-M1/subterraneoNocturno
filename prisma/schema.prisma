@@ -9,16 +9,22 @@ datasource db {
 }
 
 model Numero {
-  id           String   @id @default(uuid())
-  titulo       String
-  numero       Int      @unique
-  fecha        DateTime @db.Date
-  descripcion  String
-  portadaUrl   String
-  pdfUrl       String
-  // Opcional: archivo para descargar (PDF o zip) alojado en Google Drive.
-  linkDescarga String?
-  creadoEn     DateTime @default(now())
+  id               String   @id @default(uuid())
+  titulo           String
+  numero           Int      @unique
+  fecha            DateTime @db.Date
+  descripcion      String
+  portadaUrl       String
+  // En desuso: los PDF ya no se suben. Se borra en una migración posterior.
+  pdfUrl           String?
+  // En desuso: reemplazado por linkCarpetaDrive. Se borra más adelante.
+  linkDescarga     String?
+  // Carpeta de Google Drive con el PDF. El formulario lo exige; en la base
+  // acepta vacío para los números cargados antes de este cambio.
+  linkCarpetaDrive String?
+  // Opcional: flipbook en FlipHTML5 para leer online.
+  linkFlipbook     String?
+  creadoEn         DateTime @default(now())
 }
 
 // Intentos de login por IP, para frenar fuerza bruta.

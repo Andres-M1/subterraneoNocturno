@@ -10,7 +10,6 @@ import { hostDelStoreDeBlob } from "./host-blob";
 // Firmas (primeros bytes) que identifican el formato real de cada archivo.
 // No se confía en el tipo que declara el navegador.
 const FIRMAS_POR_TIPO_MIME: Record<string, (bytes: Uint8Array) => boolean> = {
-  "application/pdf": (bytes) => empiezaCon(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d]), // %PDF-
   "image/jpeg": (bytes) => empiezaCon(bytes, [0xff, 0xd8, 0xff]),
   "image/png": (bytes) =>
     empiezaCon(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -87,16 +86,5 @@ export async function borrarArchivos(urls: string[]) {
     await del(urls);
   } catch (error) {
     console.error("No se pudieron borrar archivos de Blob:", urls, error);
-  }
-}
-
-// Tamaño en bytes de un archivo de nuestro store, o null si no se puede saber.
-// El lector de PDF lo necesita para pedir el archivo por partes.
-export async function tamanoDeArchivo(url: string) {
-  try {
-    return (await head(url)).size;
-  } catch (error) {
-    console.error("No se pudo leer el tamaño de un archivo de Blob:", error);
-    return null;
   }
 }

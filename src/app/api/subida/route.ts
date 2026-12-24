@@ -29,8 +29,8 @@ export async function POST(request: Request) {
       request,
       body: cuerpo,
       onBeforeGenerateToken: async (rutaPedida) => {
-        const ruta = esquemaRutaSubida.parse(rutaPedida);
-        const tipo: TipoArchivo = ruta.startsWith("pdfs/") ? "pdf" : "portada";
+        esquemaRutaSubida.parse(rutaPedida);
+        const tipo: TipoArchivo = "portada";
         return {
           allowedContentTypes: TIPOS_MIME_POR_TIPO[tipo],
           maximumSizeInBytes: TAMANO_MAXIMO_POR_TIPO[tipo],

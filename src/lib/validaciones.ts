@@ -11,31 +11,88 @@ export const esquemaLogin = z.object({
 
 export const esquemaIdNumero = z.uuid();
 
-// Link opcional a un archivo en Google Drive. Vacío se guarda como null.
-// Se exige el host exacto para que no pasen dominios parecidos
-// como drive.google.com.otro-sitio.com.
-export const esquemaLinkDescarga = z
+// Una URL https "limpia": sin puerto ni usuario/contraseña incrustados.
+function parsearUrlHttps(texto: string) {
+  try {
+    const url = new URL(texto);
+    const esLimpia =
+      url.protocol === "https:" &&
+      url.port === "" &&
+      url.username === "" &&
+      url.password === "";
+    return esLimpia ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+// Solo un archivo o una carpeta concretos. Así no pasan la página de inicio
+// ni "Mi unidad". Se acepta /u/<n>/ en el medio (cuenta de Google elegida).
+const ID_DRIVE = "([A-Za-z0-9_-]{10,})";
+// /file/d/<id>, /file/d/<id>/view o /file/u/<n>/d/<id>/view
+const RUTA_ARCHIVO_DRIVE = new RegExp(`^/file/(?:u/\\d+/)?d/${ID_DRIVE}(?:/view)?/?$`);
+// /drive/folders/<id> o /drive/u/<n>/folders/<id>
+const RUTA_CARPETA_DRIVE = new RegExp(`^/drive/(?:u/\\d+/)?folders/${ID_DRIVE}/?$`);
+const CLAVE_RECURSO_DRIVE = /^[A-Za-z0-9_-]{1,200}$/;
+
+// Ruta estándar del archivo o la carpeta, o null si el link no es de ninguno.
+function rutaEstandarDeDrive(ruta: string) {
+  const idArchivo = RUTA_ARCHIVO_DRIVE.exec(ruta)?.[1];
+  if (idArchivo) return `/file/d/${idArchivo}/view`;
+  const idCarpeta = RUTA_CARPETA_DRIVE.exec(ruta)?.[1];
+  if (idCarpeta) return `/drive/folders/${idCarpeta}`;
+  return null;
+}
+
+// Devuelve el link (a un archivo o a una carpeta) en forma estándar,
+// o null si no es válido. Se exige el host exacto para que no pasen
+// dominios parecidos como drive.google.com.otro-sitio.com.
+export function normalizarLinkDrive(texto: string) {
+  const url = parsearUrlHttps(texto);
+  if (!url || url.hostname !== "drive.google.com") return null;
+  const rutaEstandar = rutaEstandarDeDrive(url.pathname);
+  if (!rutaEstandar) return null;
+
+  const linkNormalizado = new URL(`https://drive.google.com${rutaEstandar}`);
+  // Algunos archivos y carpetas compartidos hace años necesitan resourcekey.
+  const claveRecurso = url.searchParams.get("resourcekey");
+  if (claveRecurso && CLAVE_RECURSO_DRIVE.test(claveRecurso)) {
+    linkNormalizado.searchParams.set("resourcekey", claveRecurso);
+  }
+  return linkNormalizado.href;
+}
+
+function esLinkDeFlipHtml5(texto: string) {
+  const url = parsearUrlHttps(texto);
+  return (
+    url !== null &&
+    (url.hostname === "fliphtml5.com" || url.hostname.endsWith(".fliphtml5.com"))
+  );
+}
+
+// Link de Drive al PDF o a su carpeta. Se guarda en la columna linkCarpetaDrive.
+// Obligatorio en el formulario (en la base acepta vacío por los números viejos).
+export const esquemaLinkCarpetaDrive = z
   .string()
   .trim()
   .max(500)
-  .refine((texto) => texto === "" || esLinkDeDrive(texto))
+  .transform((texto, contexto) => {
+    const linkNormalizado = normalizarLinkDrive(texto);
+    if (!linkNormalizado) {
+      contexto.addIssue({ code: "custom", message: "Link de Drive inválido" });
+      return z.NEVER;
+    }
+    return linkNormalizado;
+  });
+
+// Opcional. Vacío se guarda como null.
+export const esquemaLinkFlipbook = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((texto) => texto === "" || esLinkDeFlipHtml5(texto))
   // Se guarda normalizada (por ejemplo, el host en minúsculas).
   .transform((texto) => (texto ? new URL(texto).href : null));
-
-function esLinkDeDrive(texto: string) {
-  try {
-    const url = new URL(texto);
-    return (
-      url.protocol === "https:" &&
-      url.hostname === "drive.google.com" &&
-      url.port === "" &&
-      url.username === "" &&
-      url.password === ""
-    );
-  } catch {
-    return false;
-  }
-}
 
 export const esquemaNumero = z.object({
   titulo: z.string().trim().min(1).max(200),
@@ -43,14 +100,15 @@ export const esquemaNumero = z.object({
   // Viene de <input type="date">: AAAA-MM-DD.
   fecha: z.iso.date(),
   descripcion: z.string().trim().max(2000),
-  pdfUrl: z.url({ protocol: /^https$/ }).max(500),
   portadaUrl: z.url({ protocol: /^https$/ }).max(500),
-  linkDescarga: esquemaLinkDescarga,
+  linkCarpetaDrive: esquemaLinkCarpetaDrive,
+  linkFlipbook: esquemaLinkFlipbook,
 });
 
-// Ruta que pide el navegador para subir un archivo, por ejemplo
-// "pdfs/pdf.pdf" o "portadas/portada.webp" (ver rutaParaArchivo).
-export const esquemaRutaSubida = z.union([
-  z.literal("pdfs/pdf.pdf"),
-  z.enum(["portadas/portada.jpg", "portadas/portada.png", "portadas/portada.webp"]),
+// Ruta que pide el navegador para subir la portada, por ejemplo
+// "portadas/portada.webp" (ver rutaParaArchivo).
+export const esquemaRutaSubida = z.enum([
+  "portadas/portada.jpg",
+  "portadas/portada.png",
+  "portadas/portada.webp",
 ]);

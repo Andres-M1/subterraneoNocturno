@@ -21,18 +21,13 @@ async function ContenidoEditarNumero({ params }: PageProps<"/admin/[id]/editar">
       <h1 className="text-2xl font-bold">
         Editar número {numero.numero}
       </h1>
-      <div className="flex items-center gap-4">
-        <Image
-          src={numero.portadaUrl}
-          alt={`Portada actual del número ${numero.numero}`}
-          width={120}
-          height={168}
-          className="h-42 w-30 rounded object-cover"
-        />
-        <a href={numero.pdfUrl} target="_blank" rel="noopener noreferrer" className="underline">
-          Ver PDF actual
-        </a>
-      </div>
+      <Image
+        src={numero.portadaUrl}
+        alt={`Portada actual del número ${numero.numero}`}
+        width={120}
+        height={168}
+        className="h-42 w-30 rounded object-cover"
+      />
       <FormularioNumero
         accion={editarNumero}
         textoBoton="Guardar cambios"
@@ -42,9 +37,9 @@ async function ContenidoEditarNumero({ params }: PageProps<"/admin/[id]/editar">
           numero: numero.numero,
           fecha: numero.fecha.toISOString().slice(0, 10),
           descripcion: numero.descripcion,
-          pdfUrl: numero.pdfUrl,
           portadaUrl: numero.portadaUrl,
-          linkDescarga: numero.linkDescarga,
+          linkCarpetaDrive: numero.linkCarpetaDrive,
+          linkFlipbook: numero.linkFlipbook,
         }}
       />
     </>

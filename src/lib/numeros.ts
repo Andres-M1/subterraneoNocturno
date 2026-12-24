@@ -1,5 +1,4 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { tamanoDeArchivo } from "./blob";
 import { db } from "./db";
 
 // Etiqueta de caché de los números. Las páginas públicas que lean números
@@ -13,7 +12,7 @@ export async function obtenerNumeroPublico(id: string) {
   cacheTag(ETIQUETA_NUMEROS);
   cacheLife("max");
 
-  const numero = await db.numero.findUnique({
+  return db.numero.findUnique({
     where: { id },
     select: {
       id: true,
@@ -22,10 +21,8 @@ export async function obtenerNumeroPublico(id: string) {
       fecha: true,
       descripcion: true,
       portadaUrl: true,
-      pdfUrl: true,
-      linkDescarga: true,
+      linkCarpetaDrive: true,
+      linkFlipbook: true,
     },
   });
-  if (!numero) return null;
-  return { ...numero, tamanoPdf: await tamanoDeArchivo(numero.pdfUrl) };
 }

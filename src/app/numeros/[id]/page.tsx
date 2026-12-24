@@ -1,9 +1,8 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LectorPdf } from "@/components/lector/lector-pdf";
 import { obtenerNumeroPublico } from "@/lib/numeros";
 import { esquemaIdNumero } from "@/lib/validaciones";
 
@@ -15,10 +14,6 @@ const formatoFecha = new Intl.DateTimeFormat("es-AR", {
   year: "numeric",
   timeZone: "UTC",
 });
-
-// Ocupa también la zona de la muesca y la barra inferior del iPhone:
-// el lector en pantalla completa deja margen con env(safe-area-inset-*).
-export const viewport: Viewport = { viewportFit: "cover" };
 
 async function buscarNumero(params: PageProps<"/numeros/[id]">["params"]) {
   const id = esquemaIdNumero.safeParse((await params).id);
@@ -37,11 +32,6 @@ export async function generateMetadata({
 async function ContenidoNumero({ params }: PageProps<"/numeros/[id]">) {
   const numero = await buscarNumero(params);
   if (!numero) notFound();
-
-  // Con link de Drive se abre ese archivo; si no, se baja el PDF del Blob.
-  const descarga = numero.linkDescarga
-    ? { href: numero.linkDescarga, externo: true }
-    : { href: `${numero.pdfUrl}?download=1`, externo: false };
 
   return (
     <article className="flex flex-col gap-10">
@@ -64,29 +54,37 @@ async function ContenidoNumero({ params }: PageProps<"/numeros/[id]">) {
         {numero.descripcion && (
           <p className="max-w-prose whitespace-pre-line">{numero.descripcion}</p>
         )}
-        <a
-          href={descarga.href}
-          {...(descarga.externo
-            ? { target: "_blank", rel: "noopener noreferrer" }
-            : { download: "" })}
-          className="inline-flex min-h-11 items-center rounded bg-texto px-5 font-medium text-fondo"
-        >
-          Descargar
-        </a>
+        {/* Cada botón aparece solo si el número tiene ese link. */}
+        <div className="flex flex-wrap justify-center gap-3">
+          {numero.linkFlipbook && (
+            <a
+              href={numero.linkFlipbook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center rounded bg-texto px-5 font-medium text-fondo"
+            >
+              Leer online
+            </a>
+          )}
+          {numero.linkCarpetaDrive && (
+            <a
+              href={numero.linkCarpetaDrive}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center rounded border border-texto px-5 font-medium"
+            >
+              Ver o descargar PDF
+            </a>
+          )}
+        </div>
       </header>
-
-      <LectorPdf
-        pdfUrl={numero.pdfUrl}
-        tamanoPdf={numero.tamanoPdf}
-        titulo={numero.titulo}
-      />
     </article>
   );
 }
 
 export default function PaginaDetalleNumero(props: PageProps<"/numeros/[id]">) {
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-8 overflow-x-clip py-8 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
+    <main className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8">
       <Link href="/numeros" className="inline-flex min-h-11 items-center self-start underline">
         Ver todos los números
       </Link>

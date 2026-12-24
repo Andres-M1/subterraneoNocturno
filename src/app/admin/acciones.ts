@@ -46,23 +46,39 @@ async function guardarNumero(
     numero: formulario.get("numero"),
     fecha: formulario.get("fecha"),
     descripcion: formulario.get("descripcion") ?? "",
-    pdfUrl: formulario.get("pdfUrl"),
     portadaUrl: formulario.get("portadaUrl"),
-    linkDescarga: formulario.get("linkDescarga") ?? "",
+    linkCarpetaDrive: formulario.get("linkCarpetaDrive") ?? "",
+    linkFlipbook: formulario.get("linkFlipbook") ?? "",
   });
   if (!datos.success) {
-    const fallaElLink = datos.error.issues.some(
-      (problema) => problema.path[0] === "linkDescarga",
+    const camposConError = new Set(
+      datos.error.issues.map((problema) => problema.path[0]),
     );
-    if (fallaElLink) {
+    if (camposConError.has("linkCarpetaDrive")) {
       return {
-        error: "El link de descarga tiene que ser un enlace https de drive.google.com.",
+        error:
+          "Revisá el link de Google Drive: tiene que ser el link del PDF o de " +
+          "la carpeta, copiado con el botón \"Compartir\" o \"Copiar vínculo\" de Drive.",
+      };
+    }
+    if (camposConError.has("linkFlipbook")) {
+      return {
+        error:
+          "Revisá el link del flipbook: tiene que ser un link de fliphtml5.com. " +
+          "Si no tenés, dejalo vacío.",
       };
     }
     return { error: "Revisá los datos: falta algo o hay un valor inválido." };
   }
-  const { titulo, numero, fecha, descripcion, pdfUrl, portadaUrl, linkDescarga } =
-    datos.data;
+  const {
+    titulo,
+    numero,
+    fecha,
+    descripcion,
+    portadaUrl,
+    linkCarpetaDrive,
+    linkFlipbook,
+  } = datos.data;
 
   try {
     const numeroActual = idNumero
@@ -72,25 +88,15 @@ async function guardarNumero(
       return { error: "Ese número ya no existe." };
     }
 
-    // Un archivo no puede pertenecer a otro número: al borrar ese otro,
-    // se borraría también el de este.
-    const archivosEnUsoPorOtro = await db.numero.count({
-      where: {
-        id: { not: idNumero ?? undefined },
-        OR: [
-          { pdfUrl: { in: [pdfUrl, portadaUrl] } },
-          { portadaUrl: { in: [pdfUrl, portadaUrl] } },
-        ],
-      },
+    // Una portada no puede pertenecer a otro número: al borrar ese otro,
+    // se borraría también la de este.
+    const portadaEnUsoPorOtro = await db.numero.count({
+      where: { id: { not: idNumero ?? undefined }, portadaUrl },
     });
-    if (archivosEnUsoPorOtro > 0) return { error: ERROR_GENERICO };
+    if (portadaEnUsoPorOtro > 0) return { error: ERROR_GENERICO };
 
-    // Los archivos que no cambiaron ya se verificaron cuando se subieron.
-    const pdfCambio = pdfUrl !== numeroActual?.pdfUrl;
+    // Si la portada no cambió, ya se verificó cuando se subió.
     const portadaCambio = portadaUrl !== numeroActual?.portadaUrl;
-    if (pdfCambio && !(await verificarArchivoSubido(pdfUrl, "pdf"))) {
-      return { error: "El PDF no es válido. Subí otro archivo." };
-    }
     if (portadaCambio && !(await verificarArchivoSubido(portadaUrl, "portada"))) {
       return { error: "La portada no es válida. Subí otra imagen." };
     }
@@ -100,17 +106,14 @@ async function guardarNumero(
       numero,
       fecha: new Date(`${fecha}T00:00:00Z`),
       descripcion,
-      pdfUrl,
       portadaUrl,
-      linkDescarga,
+      linkCarpetaDrive,
+      linkFlipbook,
     };
     if (numeroActual) {
       await db.numero.update({ where: { id: numeroActual.id }, data: datosNumero });
-      // Recién después de guardar se borran los archivos reemplazados.
-      await borrarArchivos([
-        ...(pdfCambio ? [numeroActual.pdfUrl] : []),
-        ...(portadaCambio ? [numeroActual.portadaUrl] : []),
-      ]);
+      // Recién después de guardar se borra la portada reemplazada.
+      if (portadaCambio) await borrarArchivos([numeroActual.portadaUrl]);
     } else {
       await db.numero.create({ data: datosNumero });
     }
@@ -142,7 +145,9 @@ export async function borrarNumero(
 
   try {
     const numeroBorrado = await db.numero.delete({ where: { id: id.data } });
-    await borrarArchivos([numeroBorrado.pdfUrl, numeroBorrado.portadaUrl]);
+    // Si tenía un PDF viejo en Blob, no se borra ahora: los PDF que queden
+    // se limpian todos juntos en el paso 2 de la migración.
+    await borrarArchivos([numeroBorrado.portadaUrl]);
   } catch (error) {
     console.error("Error al borrar un número:", error);
     return { error: "No se pudo borrar. Probá de nuevo en un rato." };
