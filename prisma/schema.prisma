@@ -15,10 +15,6 @@ model Numero {
   fecha            DateTime @db.Date
   descripcion      String
   portadaUrl       String
-  // En desuso: los PDF ya no se suben. Se borra en una migración posterior.
-  pdfUrl           String?
-  // En desuso: reemplazado por linkCarpetaDrive. Se borra más adelante.
-  linkDescarga     String?
   // Carpeta de Google Drive con el PDF. El formulario lo exige; en la base
   // acepta vacío para los números cargados antes de este cambio.
   linkCarpetaDrive String?

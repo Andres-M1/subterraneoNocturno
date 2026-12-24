@@ -47,7 +47,10 @@ middleware.ts             # Primera barrera para /admin
 ```
 
 ## Datos
-Modelo `Numero`: id, titulo, numero, fecha, descripcion, portadaUrl, pdfUrl, creadoEn
+Modelo `Numero`: id, titulo, numero, fecha, descripcion, portadaUrl, linkCarpetaDrive, linkFlipbook, creadoEn
+- `linkCarpetaDrive`: link de Google Drive al PDF o a su carpeta. Obligatorio en el formulario; en la base acepta vacío.
+- `linkFlipbook`: opcional, link de fliphtml5.com para leer online.
+- Los PDF no se suben a la web: viven en Google Drive.
 
 ## Diseño
 - Todavía no está definido. Por ahora: estética oscura y underground, limpia y legible.
