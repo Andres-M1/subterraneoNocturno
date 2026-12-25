@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { RUTAS_DE_SUBIDA } from "./archivos";
+import { hoyEnArgentina } from "./fechas";
 
 export const esquemaLogin = z.object({
   usuario: z.string().trim().min(1).max(100),
@@ -186,3 +187,28 @@ export const NOMBRE_LINK_BANDA = {
   linkYoutube: "YouTube",
   linkSitioWeb: "sitio web",
 } as const;
+
+export const ANIO_MINIMO_DISCO = 1900;
+
+// Hasta el año que viene, por si se reseña un disco anunciado.
+export function anioMaximoDisco() {
+  return Number(hoyEnArgentina().slice(0, 4)) + 1;
+}
+
+export function mensajeAnioInvalido() {
+  return `El año tiene que tener 4 números, entre ${ANIO_MINIMO_DISCO} y ${anioMaximoDisco()}.`;
+}
+
+export const esquemaResena = z.object({
+  banda: z.string().trim().min(1).max(120),
+  disco: z.string().trim().min(1).max(200),
+  // Viene de un campo de texto: exactamente 4 números.
+  anio: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/)
+    .transform(Number)
+    .refine((anio) => anio >= ANIO_MINIMO_DISCO && anio <= anioMaximoDisco()),
+  pais: z.string().trim().min(1).max(80),
+  imagenUrl: z.url({ protocol: /^https$/ }).max(500),
+});

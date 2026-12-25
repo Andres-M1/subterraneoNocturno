@@ -10,7 +10,11 @@ import { db } from "@/lib/db";
 import { normalizarNombreBanda } from "@/lib/nombres-bandas";
 import { NOMBRE_LINK_BANDA, esquemaBanda, esquemaIdNumero } from "@/lib/validaciones";
 
-export type EstadoFormularioBanda = { error?: string };
+export type EstadoFormularioBanda = {
+  error?: string;
+  // El servidor rechazó la imagen y la borró: el formulario tiene que volver a subirla.
+  imagenRechazada?: boolean;
+};
 
 const ERROR_GENERICO = "No se pudo guardar. Probá de nuevo en un rato.";
 
@@ -92,7 +96,7 @@ async function guardarBanda(
     // Si la imagen no cambió, ya se verificó cuando se subió.
     const imagenCambio = imagenUrl !== bandaActual?.imagenUrl;
     if (imagenCambio && !(await verificarArchivoSubido(imagenUrl, "banda"))) {
-      return { error: "La imagen no es válida. Subí otra." };
+      return { error: "La imagen no es válida. Subí otra.", imagenRechazada: true };
     }
 
     const datosBanda = { ...resto, nombreNormalizado, imagenUrl };

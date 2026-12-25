@@ -14,7 +14,11 @@ export async function salir() {
   redirect("/admin/login");
 }
 
-export type EstadoFormularioNumero = { error?: string };
+export type EstadoFormularioNumero = {
+  error?: string;
+  // El servidor rechazó la portada y la borró: el formulario tiene que volver a subirla.
+  imagenRechazada?: boolean;
+};
 
 const ERROR_GENERICO = "No se pudo guardar. Probá de nuevo en un rato.";
 
@@ -98,7 +102,7 @@ async function guardarNumero(
     // Si la portada no cambió, ya se verificó cuando se subió.
     const portadaCambio = portadaUrl !== numeroActual?.portadaUrl;
     if (portadaCambio && !(await verificarArchivoSubido(portadaUrl, "portada"))) {
-      return { error: "La portada no es válida. Subí otra imagen." };
+      return { error: "La portada no es válida. Subí otra imagen.", imagenRechazada: true };
     }
 
     const datosNumero = {

@@ -33,11 +33,13 @@ const nextConfig: NextConfig = {
   images: {
     // Solo imágenes de nuestras carpetas de Vercel Blob; las sirve
     // optimizadas Next (img-src 'self').
-    remotePatterns: ["/portadas/**", "/flyers/**", "/bandas/**"].map((pathname) => ({
+    remotePatterns: ["/portadas/**", "/flyers/**", "/bandas/**", "/resenas/**"].map((pathname) => ({
       protocol: "https" as const,
       hostname: "*.public.blob.vercel-storage.com",
       pathname,
     })),
+    // 75 es la de siempre; 90 la usan las reseñas ampliadas, para la letra chica.
+    qualities: [75, 90],
   },
   turbopack: {
     rules: {

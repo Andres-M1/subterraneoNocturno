@@ -1,6 +1,13 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState, type FormEvent } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import type { EstadoFormularioBanda } from "@/app/admin/(panel)/bandas/acciones";
 import { TIPOS_MIME_POR_TIPO } from "@/lib/archivos";
 import { ErrorImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
@@ -58,6 +65,11 @@ export function FormularioBanda({
   const [nombreRepetido, setNombreRepetido] = useState<string>();
   // Si el guardado falla, al reintentar se reutiliza la imagen ya subida.
   const urlsYaSubidas = useRef(new Map<File, string>());
+  // Si el servidor rechazó la imagen, ya la borró de Blob: hay que olvidarla
+  // para que el próximo intento la suba de nuevo.
+  useEffect(() => {
+    if (estado.imagenRechazada) urlsYaSubidas.current.clear();
+  }, [estado]);
 
   function revisarNombre(nombre: string) {
     const normalizado = normalizarNombreBanda(nombre);

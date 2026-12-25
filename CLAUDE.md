@@ -26,11 +26,12 @@ El panel lo usa una persona sin conocimientos técnicos: textos simples y sin pa
 ```
 src/
   app/
-    (publico)/            # Sitio: inicio, numeros, agenda, bandas, sobre, contacto
-    admin/(panel)/        # Panel: números, agenda, bandas (cada página verifica la sesión)
+    (publico)/            # Sitio: inicio, numeros, agenda, bandas, resenas, sobre, contacto
+    admin/(panel)/        # Panel: números, agenda, bandas, reseñas (cada página verifica la sesión)
     admin/login/          # Login
     api/subida/           # Permiso para subir una imagen a Blob
   components/publico/, components/admin/
+    publico/imagen-ampliable.tsx  # Visor único de imágenes (Agenda y Reseñas)
   lib/
     sitio.ts              # Menú, lema y links externos del sitio
     validaciones.ts       # Esquemas de Zod
@@ -45,12 +46,14 @@ docs/referencia-estilo.jpeg
 - `Numero`: titulo, numero, fecha, descripcion, portadaUrl, linkCarpetaDrive (PDF o carpeta de Drive; obligatorio en el formulario, opcional en la base), linkFlipbook (opcional, FlipHTML5).
 - `Recital`: titulo, fecha, hora y linkEntradas opcionales, lugar, ciudad, flyerUrl. Próximo o anterior se calcula con la fecha de hoy en Argentina.
 - `Banda`: nombre (único según nombreNormalizado), imagenUrl, pais, genero, descripcion y links opcionales (Instagram, Bandcamp, Spotify, YouTube, sitio web).
+- `Resena`: banda, disco, anio (de 1900 al año que viene), pais e imagenUrl, todos obligatorios. Sin campo de texto: la reseña viene en la imagen, que se achica a 2800 px para que la letra chica se lea. La banda es texto libre: si coincide con una de Bandas (mismo nombre normalizado), el sitio enlaza a su página. Las últimas cargadas van primero.
 
 ## Diseño
 - Negro, gris y rojo, según docs/referencia-estilo.jpeg. Títulos en Anton, textos en JetBrains Mono.
 - Colores, letras y sombras centralizados en src/app/globals.css.
 - Todo tiene que andar en celular y computadora.
 - Las secciones sin contenido no se muestran en el inicio.
+- Imágenes ampliadas: un solo visor (imagen-ampliable.tsx) para Agenda y Reseñas. Pantalla completa sobre negro; zoom con doble toque, pellizco, clic o + y −; con zoom se mueve arrastrando y usa la versión de mejor calidad.
 
 ## Seguridad (prioridad máxima)
 - Contraseña del admin como hash (bcrypt); sesión en cookie firmada httpOnly, secure, sameSite=strict, con expiración; límite de intentos de login.
@@ -62,6 +65,10 @@ docs/referencia-estilo.jpeg
 - Headers de seguridad en next.config (CSP, X-Frame-Options, etc.).
 - Dependencias actualizadas, revisadas con npm audit.
 - Mensajes de error genéricos al público, sin detalles internos.
+
+## Pendientes
+- Limpiar de Blob las imágenes que quedan sueltas cuando se abandona un formulario sin guardar.
+- Probar el panel desde el celular cuando esté publicado (por http en la red local no se puede entrar: la cookie de sesión es secure).
 
 ## Variables de entorno
 - SUBTERRANEO_DB_DATABASE_URL: conexión de la app (con pooler)

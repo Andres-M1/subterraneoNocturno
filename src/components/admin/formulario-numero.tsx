@@ -3,6 +3,7 @@
 import {
   startTransition,
   useActionState,
+  useEffect,
   useRef,
   useState,
   type FormEvent,
@@ -44,6 +45,11 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
   // Si el guardado falla (por ejemplo, número repetido), al reintentar
   // se reutiliza la portada ya subida en vez de subirla otra vez.
   const urlsYaSubidas = useRef(new Map<File, string>());
+  // Si el servidor rechazó la imagen, ya la borró de Blob: hay que olvidarla
+  // para que el próximo intento la suba de nuevo.
+  useEffect(() => {
+    if (estado.imagenRechazada) urlsYaSubidas.current.clear();
+  }, [estado]);
 
   // Se achica en el navegador antes de subirla (ver imagen-navegador.ts).
   async function subirPortada(archivo: File) {

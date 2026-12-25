@@ -9,6 +9,7 @@ const SECCIONES_PANEL = [
   { href: "/admin", texto: "Números" },
   { href: "/admin/agenda", texto: "Agenda" },
   { href: "/admin/bandas", texto: "Bandas" },
+  { href: "/admin/resenas", texto: "Reseñas" },
 ] as const;
 
 function esSeccionActiva(rutaActual: string, href: string) {

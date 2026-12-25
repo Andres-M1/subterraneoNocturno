@@ -66,3 +66,18 @@ model Banda {
   linkSitioWeb      String?
   creadoEn          DateTime @default(now())
 }
+
+// Reseña de un disco. El texto viene en las imágenes: no hay campo de texto.
+// La banda es texto libre: si coincide con una de Bandas, se enlaza al mostrarla.
+model Resena {
+  id           String   @id @default(uuid())
+  banda        String
+  disco        String
+  anio         Int
+  pais         String
+  // Portada del disco, con la reseña escrita en la imagen.
+  imagenUrl    String
+  creadoEn     DateTime @default(now())
+
+  @@index([creadoEn])
+}

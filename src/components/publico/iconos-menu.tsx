@@ -24,6 +24,14 @@ const DIBUJOS = {
       <path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" />
     </>
   ),
+  // Disco de vinilo
+  resenas: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5" />
+    </>
+  ),
   // Altavoz / amplificador
   sobre: (
     <>

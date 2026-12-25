@@ -1,4 +1,4 @@
-import { del, head } from "@vercel/blob";
+import { BlobNotFoundError, del, head } from "@vercel/blob";
 import {
   CARPETA_POR_TIPO,
   TAMANO_MAXIMO_POR_TIPO,
@@ -47,36 +47,65 @@ export function esUrlDeNuestroStore(url: string, tipo: TipoArchivo) {
 }
 
 // Comprueba que el archivo subido exista y tenga el tipo y tamaño permitidos.
-// Si no los cumple, se borra de Blob para no dejar basura.
+// Si no los cumple, se borra de Blob para no dejar basura. El motivo del
+// rechazo queda en el registro del servidor; al usuario no se le muestra.
 export async function verificarArchivoSubido(url: string, tipo: TipoArchivo) {
-  if (!esUrlDeNuestroStore(url, tipo)) return false;
+  const rechazo = await buscarMotivoDeRechazo(url, tipo);
+  if (!rechazo) return true;
 
-  const metadatos = await head(url);
-  const tipoMime = metadatos.contentType;
-  const tipoDeclaradoPermitido = TIPOS_MIME_POR_TIPO[tipo].includes(tipoMime);
-  const tamanoPermitido =
-    metadatos.size > 0 && metadatos.size <= TAMANO_MAXIMO_POR_TIPO[tipo];
+  console.warn(`Imagen rechazada (${tipo}): ${rechazo.motivo}.`, url);
+  if (rechazo.borrar) await borrarArchivos([url]);
+  return false;
+}
 
-  let firmaCorrecta = false;
-  if (tipoDeclaradoPermitido && tamanoPermitido) {
-    // Se piden solo los primeros bytes, no el archivo entero.
-    const respuesta = await fetch(url, {
-      headers: { Range: `bytes=0-${BYTES_A_LEER - 1}` },
-      cache: "no-store",
-      redirect: "error",
-    });
-    if (respuesta.ok) {
-      const bytes = new Uint8Array(await respuesta.arrayBuffer()).subarray(
-        0,
-        BYTES_A_LEER,
-      );
-      firmaCorrecta = FIRMAS_POR_TIPO_MIME[tipoMime](bytes);
-    }
+type Rechazo = {
+  motivo: string;
+  // Solo se borra lo que existe y es de nuestro store.
+  borrar: boolean;
+};
+
+async function buscarMotivoDeRechazo(url: string, tipo: TipoArchivo): Promise<Rechazo | null> {
+  if (!esUrlDeNuestroStore(url, tipo)) {
+    return { motivo: "la dirección no es de nuestro Blob o de su carpeta", borrar: false };
   }
 
-  const esValido = tipoDeclaradoPermitido && tamanoPermitido && firmaCorrecta;
-  if (!esValido) await borrarArchivos([url]);
-  return esValido;
+  let metadatos: Awaited<ReturnType<typeof head>>;
+  try {
+    metadatos = await head(url);
+  } catch (error) {
+    // Por ejemplo, una imagen que ya se borró y el navegador volvió a mandar.
+    if (error instanceof BlobNotFoundError) {
+      return { motivo: "no se encontró en Blob", borrar: false };
+    }
+    throw error;
+  }
+
+  const tipoMime = metadatos.contentType;
+  if (!TIPOS_MIME_POR_TIPO[tipo].includes(tipoMime)) {
+    return { motivo: `tipo no permitido (${tipoMime})`, borrar: true };
+  }
+  const tamanoMaximo = TAMANO_MAXIMO_POR_TIPO[tipo];
+  if (metadatos.size <= 0 || metadatos.size > tamanoMaximo) {
+    return {
+      motivo: `tamaño no permitido (${metadatos.size} bytes; máximo ${tamanoMaximo})`,
+      borrar: true,
+    };
+  }
+
+  // Se piden solo los primeros bytes, no el archivo entero.
+  const respuesta = await fetch(url, {
+    headers: { Range: `bytes=0-${BYTES_A_LEER - 1}` },
+    cache: "no-store",
+    redirect: "error",
+  });
+  if (!respuesta.ok) {
+    return { motivo: `no se pudo leer el comienzo (HTTP ${respuesta.status})`, borrar: true };
+  }
+  const bytes = new Uint8Array(await respuesta.arrayBuffer()).subarray(0, BYTES_A_LEER);
+  if (!FIRMAS_POR_TIPO_MIME[tipoMime](bytes)) {
+    return { motivo: `el contenido no es un ${tipoMime} de verdad`, borrar: true };
+  }
+  return null;
 }
 
 // Un error al borrar no debe romper la operación principal: queda en el log.

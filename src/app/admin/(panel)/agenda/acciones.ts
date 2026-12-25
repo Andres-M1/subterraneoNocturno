@@ -8,7 +8,11 @@ import { borrarArchivos, verificarArchivoSubido } from "@/lib/blob";
 import { db } from "@/lib/db";
 import { esquemaIdNumero, esquemaRecital } from "@/lib/validaciones";
 
-export type EstadoFormularioRecital = { error?: string };
+export type EstadoFormularioRecital = {
+  error?: string;
+  // El servidor rechazó el flyer y lo borró: el formulario tiene que volver a subirlo.
+  imagenRechazada?: boolean;
+};
 
 const ERROR_GENERICO = "No se pudo guardar. Probá de nuevo en un rato.";
 
@@ -78,7 +82,7 @@ async function guardarRecital(
     // Si el flyer no cambió, ya se verificó cuando se subió.
     const flyerCambio = flyerUrl !== recitalActual?.flyerUrl;
     if (flyerCambio && !(await verificarArchivoSubido(flyerUrl, "flyer"))) {
-      return { error: "El flyer no es válido. Subí otra imagen." };
+      return { error: "El flyer no es válido. Subí otra imagen.", imagenRechazada: true };
     }
 
     const datosRecital = {

@@ -1,6 +1,13 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState, type FormEvent } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import type { EstadoFormularioRecital } from "@/app/admin/(panel)/agenda/acciones";
 import { TIPOS_MIME_POR_TIPO } from "@/lib/archivos";
 import { ErrorImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
@@ -37,6 +44,11 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
   const [progresoSubida, setProgresoSubida] = useState<string>();
   // Si el guardado falla, al reintentar se reutiliza el flyer ya subido.
   const urlsYaSubidas = useRef(new Map<File, string>());
+  // Si el servidor rechazó la imagen, ya la borró de Blob: hay que olvidarla
+  // para que el próximo intento la suba de nuevo.
+  useEffect(() => {
+    if (estado.imagenRechazada) urlsYaSubidas.current.clear();
+  }, [estado]);
 
   async function subirFlyer(archivo: File) {
     const urlGuardada = urlsYaSubidas.current.get(archivo);
