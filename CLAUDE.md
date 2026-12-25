@@ -1,75 +1,66 @@
 # Instrucciones para Claude
 
 - Comunicate siempre en español.
-- Explicá los cambios que realizás.
-- Utilizá nombres de variables descriptivos.
-- Seguí buenas prácticas de programación.
+- Explicá los cambios que realizás y, antes de los importantes, qué vas a hacer.
+- Utilizá nombres de variables descriptivos y seguí buenas prácticas.
 - No modifiques código que no esté relacionado con la tarea.
-- Antes de realizar cambios importantes, explicá qué vas a hacer.
 - Mantené todo simple: nada de capas o librerías que no hagan falta.
 - Confirmá antes de instalar dependencias nuevas.
 - La seguridad es prioridad: ante la duda, elegí la opción más segura.
+- No hagas commit hasta que yo pruebe. Nada pasa a main sin mi OK. El push lo hago yo.
+- La base es la misma en local y en la web publicada: las migraciones solo agregan cosas, y me mostrás el SQL antes de aplicarlas.
 
 # Proyecto: Subterráneo Nocturno
 
-Web para publicar y leer fanzines sobre bandas de rock.
-Un único admin carga los números. El público solo lee.
+Fanzine de rock: números (PDF en Google Drive), agenda de recitales y bandas.
+Un único admin carga el contenido; el público solo lee.
+El panel lo usa una persona sin conocimientos técnicos: textos simples y sin pasos raros.
 
 ## Stack
-- Next.js (App Router) + TypeScript
-- Tailwind CSS
-- Postgres en Neon (desde el Marketplace de Vercel)
-- Prisma como ORM
-- Vercel Blob para las portadas (los PDF viven en Google Drive)
-- Zod para validar datos
-- Login admin propio: contraseña hasheada + cookie de sesión firmada
-- Deploy en Vercel
+- Next.js (App Router) + TypeScript, Tailwind CSS 4
+- Postgres en Neon + Prisma (cliente generado en src/generated)
+- Vercel Blob para las imágenes; los PDF viven en Google Drive
+- Zod, login admin propio, deploy en Vercel
 
 ## Estructura
 ```
 src/
   app/
-    page.tsx              # Inicio: último número destacado
-    numeros/page.tsx      # Listado de números
-    numeros/[id]/page.tsx # Detalle con links a FlipHTML5 y Google Drive
-    admin/page.tsx        # Panel del admin (protegido)
-    admin/login/page.tsx  # Login
-    api/                  # Rutas para subir y editar
-  components/             # Componentes reutilizables
+    (publico)/            # Sitio: inicio, numeros, agenda, bandas, sobre, contacto
+    admin/(panel)/        # Panel: números, agenda, bandas (cada página verifica la sesión)
+    admin/login/          # Login
+    api/subida/           # Permiso para subir una imagen a Blob
+  components/publico/, components/admin/
   lib/
-    db.ts                 # Cliente de Prisma
-    auth.ts               # Sesión y verificación del admin
+    sitio.ts              # Menú, lema y links externos del sitio
     validaciones.ts       # Esquemas de Zod
-prisma/
-  schema.prisma           # Modelo de datos
-middleware.ts             # Primera barrera para /admin
-.env.local                # Variables (no se sube a git)
+    archivos.ts, imagen-navegador.ts, blob.ts  # Reglas, achicado y verificación de imágenes
+    db.ts, auth.ts
+  proxy.ts                # Primera barrera para /admin
+prisma/schema.prisma
+docs/referencia-estilo.jpeg
 ```
 
 ## Datos
-Modelo `Numero`: id, titulo, numero, fecha, descripcion, portadaUrl, linkCarpetaDrive, linkFlipbook, creadoEn
-- `linkCarpetaDrive`: link de Google Drive al PDF o a su carpeta. Obligatorio en el formulario; en la base acepta vacío.
-- `linkFlipbook`: opcional, link de fliphtml5.com para leer online.
-- Los PDF no se suben a la web: viven en Google Drive.
+- `Numero`: titulo, numero, fecha, descripcion, portadaUrl, linkCarpetaDrive (PDF o carpeta de Drive; obligatorio en el formulario, opcional en la base), linkFlipbook (opcional, FlipHTML5).
+- `Recital`: titulo, fecha, hora y linkEntradas opcionales, lugar, ciudad, flyerUrl. Próximo o anterior se calcula con la fecha de hoy en Argentina.
+- `Banda`: nombre (único según nombreNormalizado), imagenUrl, pais, genero, descripcion y links opcionales (Instagram, Bandcamp, Spotify, YouTube, sitio web).
 
 ## Diseño
-- Todavía no está definido. Por ahora: estética oscura y underground, limpia y legible.
-- Portadas grandes como protagonistas, poco texto, mucho aire.
-- Responsive desde celular.
-- Colores y tipografías centralizados en la config de Tailwind para cambiarlos fácil después.
+- Negro, gris y rojo, según docs/referencia-estilo.jpeg. Títulos en Anton, textos en JetBrains Mono.
+- Colores, letras y sombras centralizados en src/app/globals.css.
+- Todo tiene que andar en celular y computadora.
+- Las secciones sin contenido no se muestran en el inicio.
 
 ## Seguridad (prioridad máxima)
-- Contraseña del admin guardada como hash (bcrypt o argon2), nunca en texto plano.
-- Sesión en cookie firmada: httpOnly, secure, sameSite=strict, con expiración.
-- Verificar la sesión en CADA ruta de API y server action que escriba, no solo en el middleware.
-- Limitar intentos de login (rate limit) para frenar fuerza bruta.
-- Validar todo lo que entra con Zod.
-- Archivos: solo imágenes de portada (JPG, PNG o WebP), chequear tipo real y tamaño máximo.
-- Links externos: solo Google Drive y fliphtml5.com, validando el host exacto.
-- Usar siempre Prisma para consultas, nunca SQL armado a mano.
-- Secretos solo en variables de entorno, .env.local en .gitignore.
+- Contraseña del admin como hash (bcrypt); sesión en cookie firmada httpOnly, secure, sameSite=strict, con expiración; límite de intentos de login.
+- Verificar la sesión en CADA página, ruta de API y server action del panel, no solo en proxy.ts.
+- Validar todo lo que entra con Zod. Usar siempre Prisma, nunca SQL armado a mano.
+- Imágenes: solo JPG, PNG o WebP. Se achican en el navegador antes de subirlas; el servidor chequea tipo real y tamaño máximo. Al borrar o cambiar una, se borra la anterior de Blob.
+- Links externos: validar el host exacto de cada sitio (Drive, FlipHTML5, Instagram, etc.) y exigir https.
+- Secretos solo en variables de entorno; .env.local en .gitignore.
 - Headers de seguridad en next.config (CSP, X-Frame-Options, etc.).
-- Mantener dependencias actualizadas y revisar con npm audit.
+- Dependencias actualizadas, revisadas con npm audit.
 - Mensajes de error genéricos al público, sin detalles internos.
 
 ## Variables de entorno
