@@ -56,6 +56,8 @@ async function ContenidoResena({ params }: PageProps<"/resenas/[id]">) {
         <ImagenAmpliable
           url={resena.imagenUrl}
           descripcion={`Reseña de ${resena.disco}, de ${resena.banda}`}
+          forma="completa"
+          sizes="(min-width: 1024px) 768px, 95vw"
           precargar
         />
       </div>

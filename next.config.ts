@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Solo para `npm run dev`: deja probar desde el celular por la red de casa.
+  // En la web publicada no tiene efecto.
+  allowedDevOrigins: ["192.168.1.16"],
   images: {
     // Solo imágenes de nuestras carpetas de Vercel Blob; las sirve
     // optimizadas Next (img-src 'self').

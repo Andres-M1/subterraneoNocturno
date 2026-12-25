@@ -126,7 +126,11 @@ html:has(.panel-menu[open]) {
   }
 }
 
-/* Visor del flyer en grande (<dialog>): fondo oscurecido. */
-.visor-flyer::backdrop {
-  background: rgb(0 0 0 / 0.88);
+/* Visor de imágenes ampliadas (<dialog>): fondo negro y, mientras está
+   abierto, la página de atrás no se desplaza. */
+.visor-imagen::backdrop {
+  background: rgb(0 0 0);
+}
+html:has(.visor-imagen[open]) {
+  overflow: hidden;
 }
