@@ -64,6 +64,21 @@ html {
     var(--color-fondo);
 }
 
+/* En computadora, la imagen del túnel muy tenue y fija detrás de todo.
+   En el celular no se usa (ni se descarga): solo va detrás del último número. */
+@media (min-width: 1024px) {
+  .fondo-gastado::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("/fondo-1.webp") center / cover no-repeat;
+    /* Tenue: la textura de papel y el texto siguen mandando. */
+    opacity: 0.16;
+  }
+}
+
 /* Resplandor turquesa tenue detrás de una portada o imagen destacada.
    Es solo un degradado (sin filter: blur), liviano también en el celular.
    No tiñe la imagen: queda detrás. */
@@ -102,15 +117,27 @@ html {
   rotate: -32deg;
 }
 
-/* Bloque del inicio: borde fino y, arriba, una línea turquesa que se
-   desvanece, como un papel con el canto gastado. */
+/* Bloque del inicio: borde fino gastado y, arriba, una línea turquesa que
+   se desvanece, como un papel con el canto gastado. */
 .bloque-zine {
   position: relative;
-  border: 1px solid var(--color-linea);
+  border: 1px solid rgb(24 41 37 / 0.6);
   background:
     linear-gradient(to right, rgb(31 199 182 / 0.55), transparent 55%) top / 100% 1px no-repeat,
     var(--color-superficie);
   box-shadow: var(--shadow-tarjeta);
+}
+/* Borde gastado: un borde más claro encima, con una máscara de ruido que
+   le saca partes al azar. La máscara es un SVG chico que se repite. */
+.bloque-zine::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--color-linea-fuerte);
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 140px 140px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 140px 140px;
 }
 
 /* Menú del celular: panel que se desliza desde la izquierda (<dialog>). */

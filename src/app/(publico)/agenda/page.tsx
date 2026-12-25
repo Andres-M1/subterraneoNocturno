@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { CuadroSumaTuRecital } from "@/components/publico/cuadro-suma-tu-recital";
 import { TarjetaRecital } from "@/components/publico/tarjeta-recital";
 import { TituloSeccion } from "@/components/publico/titulo-seccion";
 import { obtenerRecitales, separarRecitales, type RecitalPublico } from "@/lib/agenda";
@@ -16,12 +15,6 @@ function GrillaRecitales({ recitales, pasados = false }: { recitales: RecitalPub
           <TarjetaRecital recital={recital} pasado={pasados} />
         </li>
       ))}
-      {/* Al final de los próximos: invitación a sumar un recital. */}
-      {!pasados && (
-        <li>
-          <CuadroSumaTuRecital />
-        </li>
-      )}
     </ul>
   );
 }
@@ -38,14 +31,9 @@ async function ContenidoAgenda() {
         {proximos.length > 0 ? (
           <GrillaRecitales recitales={proximos} />
         ) : (
-          <>
-            <p className="leading-relaxed text-apagado">
-              Por ahora no hay recitales anunciados. Volvé pronto.
-            </p>
-            <div className="max-w-xs">
-              <CuadroSumaTuRecital />
-            </div>
-          </>
+          <p className="leading-relaxed text-apagado">
+            Por ahora no hay recitales anunciados. Volvé pronto.
+          </p>
         )}
       </section>
 

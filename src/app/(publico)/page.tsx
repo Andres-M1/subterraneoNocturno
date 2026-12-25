@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { AgendaInicio } from "@/components/publico/agenda-inicio";
 import { BloqueInicio } from "@/components/publico/bloque-inicio";
 import { estiloEtiqueta } from "@/components/publico/estilos";
-import { MiniaturaInicio } from "@/components/publico/miniatura-inicio";
+import { MiniaturasInicio } from "@/components/publico/miniatura-inicio";
 import { FilaNota } from "@/components/publico/notas-relacionadas";
 import { NumeroDestacado } from "@/components/publico/numero-destacado";
 import { SeparadorMetal } from "@/components/publico/separador-metal";
@@ -21,13 +20,13 @@ const CANTIDAD_NOTAS = 3;
 
 // Cómo se estiran los bloques en su fila: arriba, el número ocupa el doble
 // que la agenda; abajo, todos parecido. Con flex-wrap, los de la última fila
-// se estiran para llenarla: si falta un bloque, no queda un hueco.
+// se estiran para llenarla: si falta un bloque, no queda un hueco. Últimas
+// ediciones y Sobre el zine van a todo el ancho: así no quedan al lado de
+// bloques de otro alto.
 const ANCHO_PROTAGONISTA = "flex-[2_1_34rem]";
 const ANCHO_AGENDA = "flex-[1_1_19rem]";
 const ANCHO_BLOQUE = "flex-[1_1_19rem]";
-
-// Grilla de miniaturas dentro de un bloque: 2 por fila, 4 si el bloque es ancho.
-const GRILLA_MINIATURAS = "grid grid-cols-2 gap-3 @lg:grid-cols-4";
+const ANCHO_COMPLETO = "basis-full";
 
 export default async function PaginaInicio() {
   const [numeros, resenas, bandas, ilustradores, notas] = await Promise.all([
@@ -43,8 +42,8 @@ export default async function PaginaInicio() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* items-start: la agenda no se estira hasta el alto del número. */}
-      <div className="flex flex-wrap items-start gap-6">
+      {/* Al lado del número, la agenda se estira a su alto y sus flyers lo llenan. */}
+      <div className="flex flex-wrap gap-6">
         {ultimoNumero ? (
           <NumeroDestacado numero={ultimoNumero} className={ANCHO_PROTAGONISTA} />
         ) : (
@@ -72,22 +71,19 @@ export default async function PaginaInicio() {
           <BloqueInicio
             titulo="Últimas ediciones"
             enlace={{ href: "/numeros", texto: "Ver todas" }}
-            className={ANCHO_BLOQUE}
+            className={ANCHO_COMPLETO}
           >
-            <ul className={GRILLA_MINIATURAS}>
-              {ultimasEdiciones.map((numero) => (
-                <li key={numero.id}>
-                  <MiniaturaInicio
-                    href={`/numeros/${numero.id}`}
-                    imagenUrl={numero.portadaUrl}
-                    forma="portada"
-                    etiqueta={`#${numero.numero}`}
-                    titulo={numero.titulo}
-                    detalle={mesYAnio(numero.fecha)}
-                  />
-                </li>
-              ))}
-            </ul>
+            <MiniaturasInicio
+              forma="portada"
+              elementos={ultimasEdiciones.map((numero) => ({
+                id: numero.id,
+                href: `/numeros/${numero.id}`,
+                imagenUrl: numero.portadaUrl,
+                etiqueta: `#${numero.numero}`,
+                titulo: numero.titulo,
+                detalle: mesYAnio(numero.fecha),
+              }))}
+            />
           </BloqueInicio>
         )}
 
@@ -97,20 +93,17 @@ export default async function PaginaInicio() {
             enlace={{ href: "/resenas", texto: "Ver todas" }}
             className={ANCHO_BLOQUE}
           >
-            <ul className={GRILLA_MINIATURAS}>
-              {ultimasResenas.map((resena) => (
-                <li key={resena.id}>
-                  <MiniaturaInicio
-                    href={`/resenas/${resena.id}`}
-                    imagenUrl={resena.imagenUrl}
-                    forma="cuadrada"
-                    etiqueta={resena.banda}
-                    titulo={resena.disco}
-                    detalle={`${resena.anio} · ${resena.pais}`}
-                  />
-                </li>
-              ))}
-            </ul>
+            <MiniaturasInicio
+              forma="cuadrada"
+              elementos={ultimasResenas.map((resena) => ({
+                id: resena.id,
+                href: `/resenas/${resena.id}`,
+                imagenUrl: resena.imagenUrl,
+                etiqueta: resena.banda,
+                titulo: resena.disco,
+                detalle: `${resena.anio} · ${resena.pais}`,
+              }))}
+            />
           </BloqueInicio>
         )}
 
@@ -120,19 +113,16 @@ export default async function PaginaInicio() {
             enlace={{ href: "/bandas", texto: "Ver todas" }}
             className={ANCHO_BLOQUE}
           >
-            <ul className={GRILLA_MINIATURAS}>
-              {bandas.map((banda) => (
-                <li key={banda.id}>
-                  <MiniaturaInicio
-                    href={`/bandas/${banda.id}`}
-                    imagenUrl={banda.imagenUrl}
-                    forma="cuadrada"
-                    titulo={banda.nombre}
-                    detalle={`${banda.genero} · ${banda.pais}`}
-                  />
-                </li>
-              ))}
-            </ul>
+            <MiniaturasInicio
+              forma="cuadrada"
+              elementos={bandas.map((banda) => ({
+                id: banda.id,
+                href: `/bandas/${banda.id}`,
+                imagenUrl: banda.imagenUrl,
+                titulo: banda.nombre,
+                detalle: `${banda.genero} · ${banda.pais}`,
+              }))}
+            />
           </BloqueInicio>
         )}
 
@@ -142,19 +132,16 @@ export default async function PaginaInicio() {
             enlace={{ href: "/ilustradores", texto: "Ver todos" }}
             className={ANCHO_BLOQUE}
           >
-            <ul className={GRILLA_MINIATURAS}>
-              {ilustradores.map((ilustrador) => (
-                <li key={ilustrador.id}>
-                  <MiniaturaInicio
-                    href={`/ilustradores/${ilustrador.id}`}
-                    imagenUrl={ilustrador.imagenUrl}
-                    forma="cuadrada"
-                    titulo={ilustrador.nombre}
-                    detalle={ilustrador.pais}
-                  />
-                </li>
-              ))}
-            </ul>
+            <MiniaturasInicio
+              forma="cuadrada"
+              elementos={ilustradores.map((ilustrador) => ({
+                id: ilustrador.id,
+                href: `/ilustradores/${ilustrador.id}`,
+                imagenUrl: ilustrador.imagenUrl,
+                titulo: ilustrador.nombre,
+                detalle: ilustrador.pais,
+              }))}
+            />
           </BloqueInicio>
         )}
 
@@ -177,7 +164,7 @@ export default async function PaginaInicio() {
         <BloqueInicio
           titulo="Sobre el zine"
           enlace={{ href: "/sobre", texto: "Leer más" }}
-          className={ANCHO_BLOQUE}
+          className={ANCHO_COMPLETO}
         >
           <TextoProvisorio>
             <p className="text-sm leading-relaxed text-apagado">
@@ -185,12 +172,6 @@ export default async function PaginaInicio() {
               Reemplazar por el texto definitivo.
             </p>
           </TextoProvisorio>
-          <Link
-            href="/contacto"
-            className="mt-auto inline-flex min-h-11 items-center self-start text-xs uppercase tracking-[0.15em] text-apagado hover:text-texto"
-          >
-            Contacto
-          </Link>
         </BloqueInicio>
       </div>
     </div>

@@ -39,7 +39,7 @@ export function MenuCelular() {
       >
         <div className="flex h-full flex-col gap-8 overflow-y-auto bg-linear-to-b from-superficie to-fondo px-5 py-6">
           <div className="flex items-start justify-between gap-4">
-            <Logo tamano="chico" />
+            <Logo className="w-36" />
             <button
               type="button"
               onClick={cerrar}
