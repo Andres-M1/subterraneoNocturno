@@ -36,3 +36,16 @@ export async function obtenerIlustrador(id: string) {
     },
   });
 }
+
+// Los últimos ilustradores cargados, para el inicio.
+export async function obtenerIlustradoresRecientes(cantidad: number) {
+  "use cache";
+  cacheTag(ETIQUETA_ILUSTRADORES);
+  cacheLife("max");
+
+  return db.ilustrador.findMany({
+    orderBy: [{ creadoEn: "desc" }, { id: "asc" }],
+    take: cantidad,
+    select: { id: true, nombre: true, imagenUrl: true, pais: true },
+  });
+}

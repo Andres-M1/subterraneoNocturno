@@ -3,29 +3,32 @@
 
 /* Colores, tipografías y sombras del sitio: se cambian solo acá. */
 @theme {
-  --color-fondo: #050505;
-  --color-superficie: #101010; /* tarjetas: gris muy oscuro sobre el negro */
-  --color-superficie-alta: #171717; /* campos y elementos sobre una tarjeta */
-  --color-texto: #e6e1d8; /* hueso */
-  --color-apagado: #a8a39a; /* texto secundario (contraste ~8:1 sobre el fondo) */
-  --color-linea: #262626; /* líneas finas */
-  --color-linea-fuerte: #454545; /* bordes de botones y campos */
-  /* Rojo solo para detalles: líneas, marcas, títulos grandes. */
-  --color-acento: #e3231b;
-  /* El rojo base no llega a 4,5:1 sobre el fondo. Para texto chico en rojo
-     se usa esta versión un poco más clara (~5,6:1). */
-  --color-acento-texto: #f04a40;
-  /* Degradado del botón principal. Con texto hueso encima, el rojo claro
-     del final no puede ser #e3231b (3,6:1): se usa uno más oscuro (~5:1). */
-  --color-rojo-profundo: #5c0b08;
-  --color-rojo-boton: #b81a13;
+  --color-fondo: #050b0a; /* negro verdoso */
+  --color-superficie: #0b1614; /* tarjetas */
+  --color-superficie-alta: #112220; /* campos y elementos sobre una tarjeta */
+  --color-texto: #dcebe6; /* claro (16:1 sobre el fondo) */
+  --color-apagado: #93aca5; /* texto secundario y chico (8:1 sobre el fondo, 6,8:1 sobre campos) */
+  --color-linea: #182925; /* líneas finas */
+  --color-linea-fuerte: #2c4842; /* bordes de botones y campos */
+  /* Turquesa para acentos, botones y brillos (9,4:1 sobre el fondo). */
+  --color-acento: #1fc7b6;
+  /* Turquesa más claro para texto chico (12:1). */
+  --color-acento-texto: #4fe0cf;
+  /* Rojo solo para errores y botones de borrar (más de 5:1 en fondo, tarjetas y campos). */
+  --color-peligro: #f2645a;
 
   --font-titulo: var(--fuente-anton), Impact, "Arial Narrow", sans-serif;
   --font-texto: var(--fuente-jetbrains), ui-monospace, monospace;
 
   --shadow-tarjeta: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 24px -12px rgb(0 0 0 / 0.9);
   --shadow-tarjeta-activa: 0 1px 0 rgb(255 255 255 / 0.04) inset,
-    0 18px 32px -14px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(227 35 27 / 0.35);
+    0 18px 32px -14px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(31 199 182 / 0.4);
+}
+
+/* Ancho de la barra lateral fija en computadora: cerca del 20 % de la
+   pantalla, sin quedar angosta ni enorme. La usan la barra y el contenido. */
+:root {
+  --ancho-barra: clamp(15rem, 20vw, 20rem);
 }
 
 /* Controles nativos (fecha, archivos, barras de scroll) en modo oscuro. */
@@ -39,8 +42,8 @@ html {
   outline-offset: 2px;
 }
 
-/* Fondo de la parte pública: textura gastada suave, viñeta oscura en los
-   bordes y un leve resplandor rojo arriba. Queda fijo detrás del contenido. */
+/* Fondo de la parte pública: textura de papel gastado suave, viñeta oscura
+   en los bordes y un leve resplandor turquesa arriba. Queda fijo detrás del contenido. */
 .fondo-gastado {
   position: relative;
   isolation: isolate;
@@ -52,8 +55,8 @@ html {
   z-index: -1;
   pointer-events: none;
   background:
-    /* resplandor rojo */
-    radial-gradient(ellipse 70% 45% at 60% -10%, rgb(227 35 27 / 0.1), transparent 70%),
+    /* resplandor turquesa */
+    radial-gradient(ellipse 70% 45% at 60% -10%, rgb(31 199 182 / 0.09), transparent 70%),
     /* viñeta */
     radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.85) 100%),
     /* textura: ruido SVG de 1 KB, muy tenue */
@@ -61,18 +64,53 @@ html {
     var(--color-fondo);
 }
 
-/* Resplandor rojo tenue detrás de la portada destacada. */
-.resplandor-rojo {
+/* Resplandor turquesa tenue detrás de una portada o imagen destacada.
+   Es solo un degradado (sin filter: blur), liviano también en el celular.
+   No tiñe la imagen: queda detrás. */
+.resplandor {
   position: relative;
   isolation: isolate;
 }
-.resplandor-rojo::before {
+.resplandor::before {
   content: "";
   position: absolute;
-  inset: 4% -10%;
+  inset: -6% -14%;
   z-index: -1;
-  background: radial-gradient(closest-side, rgb(227 35 27 / 0.45), transparent);
-  filter: blur(32px);
+  background: radial-gradient(closest-side, rgb(31 199 182 / 0.28), rgb(31 199 182 / 0.08) 60%, transparent);
+}
+
+/* Cinta de papel en una esquina (pegada sobre la portada destacada). */
+.cinta {
+  position: absolute;
+  z-index: 1;
+  width: 5.5rem;
+  height: 1.6rem;
+  background: rgb(220 235 230 / 0.16);
+  border-left: 1px dashed rgb(220 235 230 / 0.22);
+  border-right: 1px dashed rgb(220 235 230 / 0.22);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+.cinta-izquierda {
+  top: -0.6rem;
+  left: -1.2rem;
+  rotate: -32deg;
+}
+.cinta-derecha {
+  bottom: -0.6rem;
+  right: -1.2rem;
+  rotate: -32deg;
+}
+
+/* Bloque del inicio: borde fino y, arriba, una línea turquesa que se
+   desvanece, como un papel con el canto gastado. */
+.bloque-zine {
+  position: relative;
+  border: 1px solid var(--color-linea);
+  background:
+    linear-gradient(to right, rgb(31 199 182 / 0.55), transparent 55%) top / 100% 1px no-repeat,
+    var(--color-superficie);
+  box-shadow: var(--shadow-tarjeta);
 }
 
 /* Menú del celular: panel que se desliza desde la izquierda (<dialog>). */

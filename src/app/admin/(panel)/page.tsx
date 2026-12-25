@@ -16,7 +16,7 @@ async function PanelAdmin() {
 
       <Link
         href="/admin/nuevo"
-        className="inline-flex min-h-11 items-center self-start rounded bg-texto px-4 font-medium text-fondo"
+        className="inline-flex min-h-11 items-center self-start rounded bg-acento px-4 font-medium text-fondo"
       >
         Crear número
       </Link>

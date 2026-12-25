@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { estiloBotonPrincipal, estiloBotonSecundario } from "@/components/publico/estilos";
-import { FlechaRoja } from "@/components/publico/flecha-roja";
+import { FlechaAcento } from "@/components/publico/flecha-acento";
 import { IconoInstagram } from "@/components/publico/icono-instagram";
 import { TituloSeccion } from "@/components/publico/titulo-seccion";
 import { LINKS_EXTERNOS } from "@/lib/sitio";
@@ -36,7 +36,7 @@ export default function PaginaContacto() {
               className={estiloBotonSecundario}
             >
               Archivo completo en Drive
-              <FlechaRoja />
+              <FlechaAcento />
             </a>
           )}
         </div>

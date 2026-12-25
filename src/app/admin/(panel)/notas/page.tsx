@@ -24,7 +24,7 @@ async function PanelNotas() {
     <>
       <Link
         href="/admin/notas/nueva"
-        className="inline-flex min-h-11 items-center self-start rounded bg-texto px-4 font-medium text-fondo"
+        className="inline-flex min-h-11 items-center self-start rounded bg-acento px-4 font-medium text-fondo"
       >
         Agregar nota
       </Link>

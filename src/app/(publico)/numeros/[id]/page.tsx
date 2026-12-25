@@ -10,7 +10,7 @@ import {
   estiloChipAcento,
   estiloEtiqueta,
 } from "@/components/publico/estilos";
-import { FlechaRoja } from "@/components/publico/flecha-roja";
+import { FlechaAcento } from "@/components/publico/flecha-acento";
 import { fechaLarga } from "@/lib/fechas";
 import { obtenerNumeroPublico } from "@/lib/numeros";
 import { esquemaIdNumero } from "@/lib/validaciones";
@@ -35,7 +35,7 @@ async function ContenidoNumero({ params }: PageProps<"/numeros/[id]">) {
 
   return (
     <article className="grid items-start gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14">
-      <div className="resplandor-rojo mx-auto w-full max-w-[22rem] md:max-w-none">
+      <div className="resplandor mx-auto w-full max-w-[22rem] md:max-w-none">
         {/* Portada entera, con su proporción real (vertical o cuadrada). */}
         <Image
           src={numero.portadaUrl}
@@ -83,7 +83,7 @@ async function ContenidoNumero({ params }: PageProps<"/numeros/[id]">) {
               className={estiloBotonSecundario}
             >
               Ver o descargar PDF
-              <FlechaRoja />
+              <FlechaAcento />
             </a>
           )}
         </div>

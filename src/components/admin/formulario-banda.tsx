@@ -141,7 +141,7 @@ export function FormularioBanda({
           aria-describedby="aviso-nombre-repetido"
           className={estiloCampo}
         />
-        <span id="aviso-nombre-repetido" aria-live="polite" className="text-sm text-red-400">
+        <span id="aviso-nombre-repetido" aria-live="polite" className="text-sm text-peligro">
           {nombreRepetido &&
             `Ya existe una banda llamada «${nombreRepetido}». Si es la misma, editá esa.`}
         </span>
@@ -217,12 +217,12 @@ export function FormularioBanda({
       </fieldset>
 
       <p aria-live="polite">{progresoSubida}</p>
-      <p role="alert">{mensajeError}</p>
+      <p role="alert" className="text-peligro">{mensajeError}</p>
 
       <button
         type="submit"
         disabled={ocupado}
-        className="min-h-11 cursor-pointer rounded bg-texto px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
+        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
       >
         {guardando ? "Guardando…" : textoBoton}
       </button>

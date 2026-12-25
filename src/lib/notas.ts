@@ -65,3 +65,28 @@ export async function obtenerNotasDeBanda(idBanda: string) {
 }
 
 export type NotaEnLista = Awaited<ReturnType<typeof obtenerNotasDeBanda>>[number];
+
+// Todas las notas, de la más nueva a la más vieja (página /notas), con el
+// nombre de su dueño. Con "cantidad", solo las últimas (inicio).
+export async function obtenerNotasRecientes(cantidad?: number) {
+  "use cache";
+  cacheTag(ETIQUETA_NOTAS, ETIQUETA_BANDAS, ETIQUETA_ILUSTRADORES);
+  cacheLife("max");
+
+  return db.nota.findMany({
+    orderBy: ORDEN_NOTAS,
+    take: cantidad,
+    select: {
+      ...CAMPOS_NOTA_EN_LISTA,
+      ilustrador: { select: { nombre: true } },
+      banda: { select: { nombre: true } },
+    },
+  });
+}
+
+export type NotaReciente = Awaited<ReturnType<typeof obtenerNotasRecientes>>[number];
+
+// Nombre del ilustrador o la banda; null si la nota quedó sin dueño.
+export function duenioDeNota(nota: Pick<NotaReciente, "ilustrador" | "banda">) {
+  return nota.ilustrador?.nombre ?? nota.banda?.nombre ?? null;
+}

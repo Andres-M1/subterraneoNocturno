@@ -190,12 +190,12 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
       </label>
 
       <p aria-live="polite">{progresoSubida}</p>
-      <p role="alert">{mensajeError}</p>
+      <p role="alert" className="text-peligro">{mensajeError}</p>
 
       <button
         type="submit"
         disabled={ocupado}
-        className="min-h-11 cursor-pointer rounded bg-texto px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
+        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
       >
         {guardando ? "Guardando…" : textoBoton}
       </button>

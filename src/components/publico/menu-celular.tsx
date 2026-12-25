@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef } from "react";
+import { LinkAdmin } from "./link-admin";
+import { LinkInstagram } from "./link-instagram";
 import { Logo } from "./logo";
 import { MenuPrincipal } from "./menu-principal";
 
@@ -54,6 +56,11 @@ export function MenuCelular() {
           <nav aria-label="Secciones">
             <MenuPrincipal alElegir={cerrar} />
           </nav>
+          {/* Igual que la barra de la computadora: Instagram (si está cargado) y Admin. */}
+          <div className="mt-auto flex flex-col items-start gap-1 border-t border-linea pt-4">
+            <LinkInstagram />
+            <LinkAdmin />
+          </div>
         </div>
       </dialog>
     </>

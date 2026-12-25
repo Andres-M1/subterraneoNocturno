@@ -33,10 +33,10 @@ export function FormularioLogin() {
           className={estiloCampo}
         />
       </label>
-      <p role="alert">{estado.error}</p>
+      <p role="alert" className="text-peligro">{estado.error}</p>
       <button
         type="submit"
-        className="min-h-11 cursor-pointer rounded bg-texto px-4 font-medium text-fondo"
+        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo"
       >
         {enviando ? "Iniciando sesión…" : "Iniciar sesión"}
       </button>

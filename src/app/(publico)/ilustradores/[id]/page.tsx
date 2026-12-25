@@ -31,7 +31,7 @@ async function ContenidoIlustrador({ params }: PageProps<"/ilustradores/[id]">) 
 
   return (
     <article className="grid items-start gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14">
-      <div className="resplandor-rojo mx-auto w-full max-w-[22rem] md:max-w-none">
+      <div className="resplandor mx-auto w-full max-w-[22rem] md:max-w-none">
         {/* Foto u obra entera, con su proporción real. */}
         <Image
           src={ilustrador.imagenUrl}

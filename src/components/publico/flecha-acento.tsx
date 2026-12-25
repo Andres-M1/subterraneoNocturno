@@ -1,5 +1,5 @@
 // Flecha decorativa de los botones (la lee el texto del botón, no el lector).
-export function FlechaRoja() {
+export function FlechaAcento() {
   return (
     <svg
       aria-hidden="true"

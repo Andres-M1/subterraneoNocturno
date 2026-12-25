@@ -40,3 +40,16 @@ export async function obtenerBanda(id: string) {
     },
   });
 }
+
+// Las últimas bandas cargadas, para el inicio.
+export async function obtenerBandasRecientes(cantidad: number) {
+  "use cache";
+  cacheTag(ETIQUETA_BANDAS);
+  cacheLife("max");
+
+  return db.banda.findMany({
+    orderBy: [{ creadoEn: "desc" }, { id: "asc" }],
+    take: cantidad,
+    select: { id: true, nombre: true, imagenUrl: true, pais: true, genero: true },
+  });
+}

@@ -43,7 +43,7 @@ src/
   proxy.ts                # Primera barrera para /admin
 scripts/copiar-pdfjs.mjs  # Copia worker y decodificadores de pdf.js a public/pdfjs (postinstall)
 prisma/schema.prisma
-docs/referencia-estilo.jpeg
+docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia-estilo.jpeg es la anterior, en rojo)
 ```
 
 ## Datos
@@ -58,10 +58,16 @@ docs/referencia-estilo.jpeg
 - `Resena`: banda, disco, anio (de 1900 al año que viene), pais e imagenUrl, todos obligatorios. Sin campo de texto: la reseña viene en la imagen, que se achica a 2800 px para que la letra chica se lea. La banda es texto libre: si coincide con una de Bandas (mismo nombre normalizado), el sitio enlaza a su página. Las últimas cargadas van primero.
 
 ## Diseño
-- Negro, gris y rojo, según docs/referencia-estilo.jpeg. Títulos en Anton, textos en JetBrains Mono.
-- Colores, letras y sombras centralizados en src/app/globals.css.
+- Referencia: docs/referencia-inicio-turquesa.jpeg (no se copian sus fotos, logos ni textos). Títulos en Anton, textos en JetBrains Mono.
+- Colores, letras y sombras centralizados en src/app/globals.css: fondo negro verdoso, textos claros, turquesa (`acento`, `acento-texto` para texto chico) en acentos, botones y brillos. El rojo (`peligro`) es solo para errores y botones de borrar. El texto chico cumple 4,5:1 o más.
+- Botón principal: turquesa sólido con texto oscuro. Secundarios: solo borde turquesa. Panel: los mismos colores.
+- Fotos, portadas y flyers con sus colores originales: sin filtros ni mezclas.
+- Estilo con moderación y liviano: bordes finos, papel gastado (ruido SVG de 1 KB), cintas (`.cinta`) y un símbolo SVG propio (simbolo-ritual.tsx). Nada de imágenes decorativas ni `blur` pesado.
+- Barra lateral fija de cerca del 20 % (`--ancho-barra`) en computadora; en el celular, el mismo contenido en un panel que se desliza. Lleva logo, menú con íconos, Instagram (solo si el link está cargado) y un link chico "Admin".
+- Inicio: el último número de protagonista y al lado la Agenda (próximos 3 y "Sumá tu recital", que lleva a Contacto). Abajo, bloques chicos con 3 o 4 miniaturas y "Ver todas": últimas ediciones, reseñas, bandas, Arte Ilustrado, notas recientes y Sobre el zine. Un bloque sin contenido no aparece y los demás se estiran (flex-wrap) para no dejar huecos. Pie de una sola línea.
+- No van en el inicio: frase del día, suscripción por email, pared de afiches ni buscador general.
+- /notas: lista de todas las notas, fuera del menú (se llega desde el inicio).
 - Todo tiene que andar en celular y computadora.
-- Las secciones sin contenido no se muestran en el inicio.
 - Imágenes ampliadas: un solo visor (imagen-ampliable.tsx) para Agenda, Reseñas y Notas. Pantalla completa sobre negro; zoom con doble toque, pellizco, clic o + y −; con zoom se mueve arrastrando y usa la versión de mejor calidad.
 
 ## Seguridad (prioridad máxima)

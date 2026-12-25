@@ -35,7 +35,7 @@ function ListaSecciones({ rutaActual }: { rutaActual: string | null }) {
               href={seccion.href}
               aria-current={activa ? "page" : undefined}
               className={`inline-flex min-h-11 items-center rounded px-4 font-medium ${
-                activa ? "bg-texto text-fondo" : "border border-texto/40 hover:border-texto"
+                activa ? "bg-acento text-fondo" : "border border-texto/40 hover:border-texto"
               }`}
             >
               {seccion.texto}

@@ -68,7 +68,7 @@ async function ContenidoNota({ params }: PageProps<"/notas/[id]">) {
                     Página {indice + 1} de {cantidadPaginas}
                   </p>
                 )}
-                <div className="resplandor-rojo w-full max-w-3xl">
+                <div className="resplandor w-full max-w-3xl">
                   <ImagenAmpliable
                     url={url}
                     descripcion={`${nota.titulo}, página ${indice + 1} de ${cantidadPaginas}`}

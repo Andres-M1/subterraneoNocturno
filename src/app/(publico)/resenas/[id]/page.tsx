@@ -52,7 +52,7 @@ async function ContenidoResena({ params }: PageProps<"/resenas/[id]">) {
       </header>
 
       {/* La reseña viene en la imagen: se muestra grande y se amplía al tocarla. */}
-      <div className="resplandor-rojo w-full max-w-3xl">
+      <div className="resplandor w-full max-w-3xl">
         <ImagenAmpliable
           url={resena.imagenUrl}
           descripcion={`Reseña de ${resena.disco}, de ${resena.banda}`}
