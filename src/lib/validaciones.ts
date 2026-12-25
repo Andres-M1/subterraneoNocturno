@@ -212,3 +212,54 @@ export const esquemaResena = z.object({
   pais: z.string().trim().min(1).max(80),
   imagenUrl: z.url({ protocol: /^https$/ }).max(500),
 });
+
+export const esquemaIlustrador = z.object({
+  nombre: z.string().trim().min(1).max(120),
+  imagenUrl: z.url({ protocol: /^https$/ }).max(500),
+  pais: z.string().trim().min(1).max(80),
+  descripcion: z.string().trim().min(1).max(5000),
+  linkInstagram: esquemaLinkDeSitio(["instagram.com", "www.instagram.com"]),
+  linkSitioWeb: esquemaLinkHttpsOpcional,
+});
+
+// Nombre visible de cada link, para los mensajes de error.
+export const NOMBRE_LINK_ILUSTRADOR = {
+  linkInstagram: "Instagram",
+  linkSitioWeb: "sitio web",
+} as const;
+
+export const MAXIMO_PAGINAS_NOTA = 12;
+export const LARGO_MAXIMO_TEXTO_NOTA = 30000;
+
+// Una nota es de un ilustrador o de una banda (nunca de los dos).
+export const esquemaNota = z
+  .object({
+    titulo: z.string().trim().min(1).max(200),
+    // Viene de <input type="date">: AAAA-MM-DD.
+    fecha: z.iso.date(),
+    // Opcional. Vacío se guarda como null.
+    autor: z
+      .string()
+      .trim()
+      .max(120)
+      .transform((texto) => texto || null),
+    tipoDuenio: z.enum(["ilustrador", "banda"]),
+    idDuenio: z.uuid(),
+    // Opcional. Vacío se guarda como null. Se muestra con mostrarTextoNota,
+    // que nunca interpreta HTML.
+    texto: z
+      .string()
+      .max(LARGO_MAXIMO_TEXTO_NOTA)
+      // Saltos de línea de Windows a los comunes; sin espacios al final.
+      .transform((texto) => texto.replace(/\r\n?/g, "\n").trimEnd())
+      .transform((texto) => (texto.trim() ? texto : null)),
+    // Las páginas, en orden. Sin repetidas.
+    paginasUrls: z
+      .array(z.url({ protocol: /^https$/ }).max(500))
+      .max(MAXIMO_PAGINAS_NOTA)
+      .refine((urls) => new Set(urls).size === urls.length),
+  })
+  .refine((nota) => nota.texto !== null || nota.paginasUrls.length > 0, {
+    message: "sinContenido",
+    path: ["texto"],
+  });

@@ -32,6 +32,13 @@ const DIBUJOS = {
       <path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5" />
     </>
   ),
+  // Pincel
+  ilustradores: (
+    <>
+      <path d="M20 4 11 13" />
+      <path d="M11 13c-1.7-.5-3.6.2-4.4 1.9-.7 1.6-.6 3.3-2.6 4.6 2.7.8 5.6.5 7.3-1.2 1.3-1.3 1.4-3.1-.3-5.3Z" />
+    </>
+  ),
   // Altavoz / amplificador
   sobre: (
     <>

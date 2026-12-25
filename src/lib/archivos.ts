@@ -2,9 +2,16 @@
 // El servidor las vuelve a comprobar siempre: lo del navegador es solo comodidad.
 
 // Solo se suben imágenes (los PDF viven en Google Drive).
-export type TipoArchivo = "portada" | "flyer" | "banda" | "resena";
+export type TipoArchivo = "portada" | "flyer" | "banda" | "resena" | "ilustrador" | "nota";
 
-export const TIPOS_ARCHIVO: TipoArchivo[] = ["portada", "flyer", "banda", "resena"];
+export const TIPOS_ARCHIVO: TipoArchivo[] = [
+  "portada",
+  "flyer",
+  "banda",
+  "resena",
+  "ilustrador",
+  "nota",
+];
 
 const MEGABYTE = 1024 * 1024;
 
@@ -13,6 +20,9 @@ export const TAMANO_MAXIMO_POR_TIPO: Record<TipoArchivo, number> = {
   flyer: 5 * MEGABYTE,
   banda: 5 * MEGABYTE,
   resena: 5 * MEGABYTE,
+  ilustrador: 5 * MEGABYTE,
+  // Cada página de una nota.
+  nota: 5 * MEGABYTE,
 };
 
 // Tamaño máximo de la imagen ORIGINAL que se acepta en el navegador:
@@ -25,6 +35,8 @@ export const TIPOS_MIME_POR_TIPO: Record<TipoArchivo, string[]> = {
   flyer: ["image/jpeg", "image/png", "image/webp"],
   banda: ["image/jpeg", "image/png", "image/webp"],
   resena: ["image/jpeg", "image/png", "image/webp"],
+  ilustrador: ["image/jpeg", "image/png", "image/webp"],
+  nota: ["image/jpeg", "image/png", "image/webp"],
 };
 
 export const CARPETA_POR_TIPO: Record<TipoArchivo, string> = {
@@ -32,6 +44,8 @@ export const CARPETA_POR_TIPO: Record<TipoArchivo, string> = {
   flyer: "flyers",
   banda: "bandas",
   resena: "resenas",
+  ilustrador: "ilustradores",
+  nota: "notas",
 };
 
 export const EXTENSION_POR_TIPO_MIME: Record<string, string> = {

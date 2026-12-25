@@ -3,13 +3,16 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BotonBorrar } from "@/components/admin/boton-borrar";
 import { exigirAdmin } from "@/lib/auth";
+import { avisoNotasAlBorrar } from "@/lib/aviso-notas";
 import { db } from "@/lib/db";
 import { compararNombres } from "@/lib/nombres-bandas";
 import { borrarBanda } from "./acciones";
 
 async function PanelBandas() {
   await exigirAdmin();
-  const bandas = (await db.banda.findMany()).sort((a, b) => compararNombres(a.nombre, b.nombre));
+  const bandas = (
+    await db.banda.findMany({ include: { _count: { select: { notas: true } } } })
+  ).sort((a, b) => compararNombres(a.nombre, b.nombre));
 
   return (
     <>
@@ -49,7 +52,7 @@ async function PanelBandas() {
                     id={banda.id}
                     accion={borrarBanda}
                     textoBoton="Borrar"
-                    mensajeConfirmacion={`¿Borrar la banda «${banda.nombre}»? Se borran sus datos y su imagen de la web. No se puede deshacer.`}
+                    mensajeConfirmacion={`¿Borrar la banda «${banda.nombre}»? Se borran sus datos y su imagen de la web.${avisoNotasAlBorrar(banda._count.notas)} No se puede deshacer.`}
                   />
                 </div>
               </div>

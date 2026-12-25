@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { estiloChip, estiloEtiqueta } from "@/components/publico/estilos";
 import { LinksBanda } from "@/components/publico/links-banda";
+import { NotasRelacionadas } from "@/components/publico/notas-relacionadas";
 import { obtenerBanda } from "@/lib/bandas";
+import { obtenerNotasDeBanda } from "@/lib/notas";
 import { esquemaIdNumero } from "@/lib/validaciones";
 
 async function buscarBanda(params: PageProps<"/bandas/[id]">["params"]) {
@@ -21,6 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/bandas/[id]">): P
 async function ContenidoBanda({ params }: PageProps<"/bandas/[id]">) {
   const banda = await buscarBanda(params);
   if (!banda) notFound();
+  const notas = await obtenerNotasDeBanda(banda.id);
 
   return (
     <article className="grid items-start gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14">
@@ -58,7 +61,7 @@ async function ContenidoBanda({ params }: PageProps<"/bandas/[id]">) {
             sitioWeb: banda.linkSitioWeb,
           }}
         />
-        {/* Cuando exista Publicaciones, acá se listan las de esta banda. */}
+        <NotasRelacionadas notas={notas} />
       </div>
     </article>
   );

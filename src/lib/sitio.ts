@@ -23,6 +23,7 @@ export const MENU_PRINCIPAL: { href: string; texto: string; icono?: NombreIcono 
   { href: "/agenda", texto: "Agenda", icono: "agenda" },
   { href: "/bandas", texto: "Bandas", icono: "bandas" },
   { href: "/resenas", texto: "Reseñas", icono: "resenas" },
+  { href: "/ilustradores", texto: "Arte Ilustrado", icono: "ilustradores" },
   { href: "/sobre", texto: "Sobre el zine", icono: "sobre" },
   { href: "/contacto", texto: "Contacto", icono: "contacto" },
 ];

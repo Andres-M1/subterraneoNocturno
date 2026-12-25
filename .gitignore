@@ -42,3 +42,6 @@ next-env.d.ts
 
 # cliente generado por Prisma
 /src/generated/
+
+# archivos de pdf.js copiados al instalar (scripts/copiar-pdfjs.mjs)
+/public/pdfjs/

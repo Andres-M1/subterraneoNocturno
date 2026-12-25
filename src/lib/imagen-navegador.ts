@@ -19,13 +19,21 @@ type AjustesAchicado = {
 // y portadas sigue nítido, y el archivo pesa mucho menos.
 const AJUSTES_COMUNES: AjustesAchicado = { ladoMaximo: 2000, calidades: [0.9] };
 
-// Las reseñas traen el texto en la imagen: van más grandes para que la letra
-// chica se lea. Si pasan del tamaño máximo, se baja la calidad de a poco.
+// Las reseñas y las páginas de las notas traen el texto en la imagen: van más
+// grandes para que la letra chica se lea. Si pasan del tamaño máximo, se baja
+// la calidad de a poco.
+const AJUSTES_CON_TEXTO: AjustesAchicado = {
+  ladoMaximo: 2800,
+  calidades: [0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6],
+};
+
 const AJUSTES_POR_TIPO: Record<TipoArchivo, AjustesAchicado> = {
   portada: AJUSTES_COMUNES,
   flyer: AJUSTES_COMUNES,
   banda: AJUSTES_COMUNES,
-  resena: { ladoMaximo: 2800, calidades: [0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6] },
+  resena: AJUSTES_CON_TEXTO,
+  ilustrador: AJUSTES_COMUNES,
+  nota: AJUSTES_CON_TEXTO,
 };
 
 export class ErrorImagen extends Error {}
@@ -105,11 +113,11 @@ const ALTO_MINIATURA = 160;
 
 // Miniatura liviana (data:) para mostrar una imagen elegida antes de subirla.
 // Se usa data: y no blob: para no tener que abrir el CSP.
-export async function miniaturaDeImagen(archivo: File) {
+export async function miniaturaDeImagen(archivo: File, alto = ALTO_MINIATURA) {
   let mapaDeBits: ImageBitmap;
   try {
     mapaDeBits = await createImageBitmap(archivo, {
-      resizeHeight: ALTO_MINIATURA,
+      resizeHeight: alto,
       resizeQuality: "medium",
       imageOrientation: "from-image",
     });

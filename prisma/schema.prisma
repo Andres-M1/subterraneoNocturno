@@ -65,6 +65,7 @@ model Banda {
   linkYoutube       String?
   linkSitioWeb      String?
   creadoEn          DateTime @default(now())
+  notas             Nota[]
 }
 
 // Reseña de un disco. El texto viene en las imágenes: no hay campo de texto.
@@ -80,4 +81,41 @@ model Resena {
   creadoEn     DateTime @default(now())
 
   @@index([creadoEn])
+}
+
+// Ilustrador de "El Arte Ilustrado del Metal". El nombre es único igual que en Banda.
+model Ilustrador {
+  id                String   @id @default(uuid())
+  nombre            String
+  nombreNormalizado String   @unique
+  // Foto o una obra.
+  imagenUrl         String
+  pais              String
+  descripcion       String
+  linkInstagram     String?
+  linkSitioWeb      String?
+  creadoEn          DateTime @default(now())
+  notas             Nota[]
+}
+
+// Nota de un ilustrador o de una banda: texto, páginas en imágenes o las dos cosas.
+// Si se borra su dueño, la nota no se borra: queda sin dueño (SetNull) para
+// reasignarla. La migración agrega un CHECK: nunca de los dos a la vez.
+model Nota {
+  id           String      @id @default(uuid())
+  titulo       String
+  fecha        DateTime    @db.Date
+  autor        String?
+  // Texto con marcas simples: "## " subtítulo, **negrita**, línea vacía entre párrafos.
+  texto        String?
+  // Páginas en imágenes, en orden (hasta 12).
+  paginasUrls  String[]
+  ilustradorId String?
+  ilustrador   Ilustrador? @relation(fields: [ilustradorId], references: [id], onDelete: SetNull)
+  bandaId      String?
+  banda        Banda?      @relation(fields: [bandaId], references: [id], onDelete: SetNull)
+  creadoEn     DateTime    @default(now())
+
+  @@index([ilustradorId, fecha])
+  @@index([bandaId, fecha])
 }

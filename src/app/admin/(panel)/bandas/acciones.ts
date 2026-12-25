@@ -8,6 +8,7 @@ import { ETIQUETA_BANDAS } from "@/lib/bandas";
 import { borrarArchivos, verificarArchivoSubido } from "@/lib/blob";
 import { db } from "@/lib/db";
 import { normalizarNombreBanda } from "@/lib/nombres-bandas";
+import { ETIQUETA_NOTAS } from "@/lib/notas";
 import { NOMBRE_LINK_BANDA, esquemaBanda, esquemaIdNumero } from "@/lib/validaciones";
 
 export type EstadoFormularioBanda = {
@@ -123,6 +124,8 @@ async function guardarBanda(
 
 export type EstadoBorrarBanda = { error?: string };
 
+// Sus notas no se borran: la base les quita el dueño (ON DELETE SET NULL)
+// y quedan marcadas en el panel para reasignarlas.
 export async function borrarBanda(
   _estadoAnterior: EstadoBorrarBanda,
   formulario: FormData,
@@ -140,5 +143,6 @@ export async function borrarBanda(
   }
 
   updateTag(ETIQUETA_BANDAS);
+  updateTag(ETIQUETA_NOTAS);
   return {};
 }
