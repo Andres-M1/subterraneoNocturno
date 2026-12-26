@@ -31,6 +31,14 @@ export const TAMANO_MAXIMO_POR_TIPO: Record<TipoArchivo, number> = {
 // después se achica y la que se sube tiene que entrar en el límite de arriba.
 export const TAMANO_MAXIMO_ORIGINAL = 30 * MEGABYTE;
 
+// Tamaño máximo de un PDF que se convierte en páginas en el navegador (notas).
+export const TAMANO_MAXIMO_PDF = 100 * MEGABYTE;
+
+// Para mostrar los límites de arriba en el panel, por ejemplo "30 MB".
+export function textoMegabytes(bytes: number) {
+  return `${bytes / MEGABYTE} MB`;
+}
+
 // Sin SVG: puede contener scripts.
 export const TIPOS_MIME_POR_TIPO: Record<TipoArchivo, string[]> = {
   portada: ["image/jpeg", "image/png", "image/webp"],

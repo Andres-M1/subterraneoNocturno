@@ -12,6 +12,10 @@ import type { EstadoFormularioBanda } from "@/app/admin/(panel)/bandas/acciones"
 import { TIPOS_MIME_POR_TIPO } from "@/lib/archivos";
 import { ErrorImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
 import { normalizarNombreBanda } from "@/lib/nombres-bandas";
+import { Boton } from "./boton";
+import { estiloAyuda, estiloCampo, estiloCuadroTexto, estiloEtiqueta, estiloGrupo, estiloTituloGrupo } from "./estilos-panel";
+import { MensajeError, MensajeProgreso } from "./piezas-panel";
+import { SelectorArchivo } from "./selector-archivo";
 
 type AccionBanda = (
   estadoAnterior: EstadoFormularioBanda,
@@ -41,8 +45,6 @@ type Props = {
   bandasExistentes: { id: string; nombre: string }[];
 };
 
-const estiloCampo = "min-h-11 rounded border border-texto/40 bg-transparent px-3 text-base";
-const estiloAyuda = "text-sm text-texto/70";
 
 const CAMPOS_LINKS = [
   { nombre: "linkInstagram", etiqueta: "Instagram", ejemplo: "https://www.instagram.com/…" },
@@ -130,7 +132,7 @@ export function FormularioBanda({
     <form onSubmit={alEnviar} className="flex flex-col gap-5">
       {valoresIniciales && <input type="hidden" name="id" value={valoresIniciales.id} />}
 
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Nombre de la banda
         <input
           name="nombre"
@@ -147,20 +149,18 @@ export function FormularioBanda({
         </span>
       </label>
 
-      <label className="flex flex-col gap-1">
-        Logo o foto (JPG, PNG o WebP; se achica sola antes de subirla)
-        {esEdicion && <span className={estiloAyuda}>Dejalo vacío para mantener la actual.</span>}
-        <input
-          name="archivoImagen"
-          type="file"
-          accept={TIPOS_MIME_POR_TIPO.banda.join(",")}
-          required={!esEdicion}
-          className="min-h-11 py-2"
-        />
-      </label>
+      <SelectorArchivo
+        tipo="imagen"
+        titulo="Logo o foto"
+        name="archivoImagen"
+        tiposAceptados={TIPOS_MIME_POR_TIPO.banda}
+        required={!esEdicion}
+        disabled={ocupado}
+        imagenActualUrl={valoresIniciales?.imagenUrl}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           País
           <input
             name="pais"
@@ -170,7 +170,7 @@ export function FormularioBanda({
             className={estiloCampo}
           />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           Género
           <input
             name="genero"
@@ -183,7 +183,7 @@ export function FormularioBanda({
         </label>
       </div>
 
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Descripción
         <textarea
           name="descripcion"
@@ -191,18 +191,20 @@ export function FormularioBanda({
           maxLength={5000}
           rows={6}
           required
-          className="rounded border border-texto/40 bg-transparent px-3 py-2 text-base"
+          className={estiloCuadroTexto}
         />
       </label>
 
-      <fieldset className="flex flex-col gap-4 rounded border border-texto/20 p-4">
-        <legend className="px-1">Links (todos opcionales)</legend>
+      <fieldset className={estiloGrupo}>
+        <legend className={estiloTituloGrupo}>Links</legend>
         <p className={estiloAyuda}>
           Copiá cada link entero desde el navegador. Los que dejes vacíos no aparecen en la web.
         </p>
         {CAMPOS_LINKS.map((campo) => (
-          <label key={campo.nombre} className="flex flex-col gap-1">
-            {campo.etiqueta}
+          <label key={campo.nombre} className={estiloEtiqueta}>
+            <span>
+              {campo.etiqueta} <span className={estiloAyuda}>(opcional)</span>
+            </span>
             <input
               name={campo.nombre}
               type="url"
@@ -216,16 +218,12 @@ export function FormularioBanda({
         ))}
       </fieldset>
 
-      <p aria-live="polite">{progresoSubida}</p>
-      <p role="alert" className="text-peligro">{mensajeError}</p>
+      <MensajeProgreso>{progresoSubida}</MensajeProgreso>
+      <MensajeError>{mensajeError}</MensajeError>
 
-      <button
-        type="submit"
-        disabled={ocupado}
-        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
-      >
-        {guardando ? "Guardando…" : textoBoton}
-      </button>
+      <Boton type="submit" variante="principal" disabled={ocupado} className="self-start sm:min-w-56">
+        {ocupado ? "Guardando…" : textoBoton}
+      </Boton>
     </form>
   );
 }

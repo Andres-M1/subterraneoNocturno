@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { EncabezadoPanel, TarjetaFormulario } from "@/components/admin/piezas-panel";
 import { FormularioIlustrador } from "@/components/admin/formulario-ilustrador";
 import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -21,17 +21,13 @@ async function ContenidoNuevoIlustrador() {
 
 export default function PaginaNuevoIlustrador() {
   return (
-    <main className="flex flex-col gap-8 py-2">
-      <Link
-        href="/admin/ilustradores"
-        className="inline-flex min-h-11 items-center self-start underline"
-      >
-        Volver a ilustradores
-      </Link>
-      <h1 className="text-2xl font-bold">Agregar ilustrador</h1>
-      <Suspense>
-        <ContenidoNuevoIlustrador />
-      </Suspense>
+    <main className="flex flex-col gap-8">
+      <EncabezadoPanel titulo="Agregar ilustrador" volver={{ href: "/admin/ilustradores", texto: "Volver a ilustradores" }} />
+      <TarjetaFormulario>
+        <Suspense>
+          <ContenidoNuevoIlustrador />
+        </Suspense>
+      </TarjetaFormulario>
     </main>
   );
 }

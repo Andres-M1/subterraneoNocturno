@@ -2,6 +2,7 @@
 // imagen. pdf.js se carga recién al llamar a abrirPdf (import dinámico), así
 // que el sitio público nunca lo descarga.
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
+import { TAMANO_MAXIMO_PDF, textoMegabytes } from "./archivos";
 
 // Archivos que pdf.js pide por su cuenta. Se copian a public/ al instalar
 // (scripts/copiar-pdfjs.mjs), siempre de la misma versión que la librería.
@@ -9,7 +10,6 @@ const RUTA_PDFJS = "/pdfjs/";
 
 // Igual que las reseñas: suficiente para leer la letra chica.
 const LADO_MAXIMO_PAGINA = 2800;
-const TAMANO_MAXIMO_PDF = 100 * 1024 * 1024;
 
 export class ErrorPdf extends Error {}
 
@@ -23,7 +23,7 @@ export type PdfAbierto = {
 
 export async function abrirPdf(archivo: File): Promise<PdfAbierto> {
   if (archivo.size > TAMANO_MAXIMO_PDF) {
-    throw new ErrorPdf("El PDF es demasiado pesado (más de 100 MB).");
+    throw new ErrorPdf(`El PDF es demasiado pesado (más de ${textoMegabytes(TAMANO_MAXIMO_PDF)}).`);
   }
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = `${RUTA_PDFJS}pdf.worker.min.mjs`;

@@ -61,18 +61,48 @@ const DIBUJOS = {
       <path d="M17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4" />
     </>
   ),
+  // Hoja escrita (notas)
+  notas: (
+    <>
+      <path d="M6 3h9l4 4v14H6Z" />
+      <path d="M15 3v4h4M9 11h7M9 14h7M9 17h4" />
+    </>
+  ),
+  // Panel: "Agregar"
+  agregar: <path d="M12 5v14M5 12h14" />,
+  // Panel: "Ver el sitio" (ojo)
+  verSitio: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  // Panel: "Cerrar sesión" (puerta con flecha)
+  salir: (
+    <>
+      <path d="M14 4H5v16h9" />
+      <path d="M10 12h11M17 8l4 4-4 4" />
+    </>
+  ),
   // Para secciones nuevas sin dibujo propio
   generico: <path d="M12 3 21 12 12 21 3 12Z" />,
 };
 
 export type NombreIcono = keyof typeof DIBUJOS;
 
-export function IconoMenu({ nombre }: { nombre: NombreIcono }) {
+// className cambia el tamaño (por ejemplo, más grande en los accesos del panel).
+export function IconoMenu({
+  nombre,
+  className = "h-5 w-5",
+}: {
+  nombre: NombreIcono;
+  className?: string;
+}) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-5 w-5 shrink-0"
+      className={`shrink-0 ${className}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"

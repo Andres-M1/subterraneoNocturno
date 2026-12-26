@@ -11,6 +11,10 @@ import {
 import type { EstadoFormularioRecital } from "@/app/admin/(panel)/agenda/acciones";
 import { TIPOS_MIME_POR_TIPO } from "@/lib/archivos";
 import { ErrorImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
+import { Boton } from "./boton";
+import { estiloAyuda, estiloCampo, estiloEtiqueta } from "./estilos-panel";
+import { MensajeError, MensajeProgreso } from "./piezas-panel";
+import { SelectorArchivo } from "./selector-archivo";
 
 type AccionRecital = (
   estadoAnterior: EstadoFormularioRecital,
@@ -34,8 +38,6 @@ type Props = {
   textoBoton: string;
 };
 
-const estiloCampo = "min-h-11 rounded border border-texto/40 bg-transparent px-3 text-base";
-const estiloAyuda = "text-sm text-texto/70";
 
 export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Props) {
   const esEdicion = Boolean(valoresIniciales);
@@ -100,7 +102,7 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
     <form onSubmit={alEnviar} className="flex flex-col gap-5">
       {valoresIniciales && <input type="hidden" name="id" value={valoresIniciales.id} />}
 
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Bandas o título del recital
         <span id="ayuda-titulo-recital" className={estiloAyuda}>
           Por ejemplo: Banda Uno + Banda Dos.
@@ -116,7 +118,7 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
       </label>
 
       <div className="grid grid-cols-2 gap-4">
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           Fecha
           <input
             name="fecha"
@@ -126,8 +128,8 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
             className={estiloCampo}
           />
         </label>
-        <label className="flex flex-col gap-1">
-          Hora (opcional)
+        <label className={estiloEtiqueta}>
+          <span>Hora <span className={estiloAyuda}>(opcional)</span></span>
           <input
             name="hora"
             type="time"
@@ -138,7 +140,7 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           Lugar
           <input
             name="lugar"
@@ -148,7 +150,7 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
             className={estiloCampo}
           />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           Ciudad
           <input
             name="ciudad"
@@ -160,20 +162,18 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
         </label>
       </div>
 
-      <label className="flex flex-col gap-1">
-        Flyer (JPG, PNG o WebP; se achica solo antes de subirlo)
-        {esEdicion && <span className={estiloAyuda}>Dejalo vacío para mantener el actual.</span>}
-        <input
-          name="archivoFlyer"
-          type="file"
-          accept={TIPOS_MIME_POR_TIPO.flyer.join(",")}
-          required={!esEdicion}
-          className="min-h-11 py-2"
-        />
-      </label>
+      <SelectorArchivo
+        tipo="imagen"
+        titulo="Flyer"
+        name="archivoFlyer"
+        tiposAceptados={TIPOS_MIME_POR_TIPO.flyer}
+        required={!esEdicion}
+        disabled={ocupado}
+        imagenActualUrl={valoresIniciales?.flyerUrl}
+      />
 
-      <label className="flex flex-col gap-1">
-        Link para comprar entradas (opcional)
+      <label className={estiloEtiqueta}>
+        <span>Link para comprar entradas <span className={estiloAyuda}>(opcional)</span></span>
         <span id="ayuda-link-entradas" className={estiloAyuda}>
           Copiá el link de la página de venta. Si no hay, dejalo vacío.
         </span>
@@ -189,16 +189,12 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
         />
       </label>
 
-      <p aria-live="polite">{progresoSubida}</p>
-      <p role="alert" className="text-peligro">{mensajeError}</p>
+      <MensajeProgreso>{progresoSubida}</MensajeProgreso>
+      <MensajeError>{mensajeError}</MensajeError>
 
-      <button
-        type="submit"
-        disabled={ocupado}
-        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
-      >
-        {guardando ? "Guardando…" : textoBoton}
-      </button>
+      <Boton type="submit" variante="principal" disabled={ocupado} className="self-start sm:min-w-56">
+        {ocupado ? "Guardando…" : textoBoton}
+      </Boton>
     </form>
   );
 }

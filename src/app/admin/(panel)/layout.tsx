@@ -1,20 +1,17 @@
-import { salir } from "@/app/admin/acciones";
-import { MenuPanel } from "@/components/admin/menu-panel";
+import { BarraLateralPanel, BarraSuperiorPanel } from "@/components/admin/barra-panel";
+import { EvitarSoltarArchivos } from "@/components/admin/evitar-soltar-archivos";
 
-// Marco del panel: menú de secciones y "Cerrar sesión".
+// Marco del panel: el mismo fondo y la misma barra lateral que el sitio.
 // Cada página y cada acción sigue verificando la sesión por su cuenta.
 export default function LayoutPanel({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-texto/20 pb-4">
-        <MenuPanel />
-        <form action={salir}>
-          <button type="submit" className="min-h-11 cursor-pointer px-2 underline">
-            Cerrar sesión
-          </button>
-        </form>
-      </header>
-      {children}
+    <div className="fondo-gastado font-texto">
+      <BarraLateralPanel />
+      <BarraSuperiorPanel />
+      <div className="min-h-screen lg:pl-(--ancho-barra)">
+        <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-12">{children}</div>
+      </div>
+      <EvitarSoltarArchivos />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { EstadoAccionNoticia } from "@/app/admin/(panel)/noticias/acciones";
+import { Boton } from "./boton";
 
 type Props = {
   id: string;
@@ -18,14 +19,10 @@ export function BotonDestacar({ id, destacada, accion }: Props) {
     <form action={cambiar}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="destacada" value={destacada ? "no" : "si"} />
-      <button
-        type="submit"
-        disabled={cambiando}
-        className="min-h-11 cursor-pointer px-2 underline disabled:cursor-wait disabled:opacity-60"
-      >
+      <Boton type="submit" disabled={cambiando} className="sm:w-56">
         {cambiando ? "Guardando…" : destacada ? "Dejar de destacar" : "Destacar en el inicio"}
-      </button>
-      {estado.error && <p role="alert" className="text-peligro">{estado.error}</p>}
+      </Boton>
+      {estado.error && <p role="alert" className="mt-1 text-sm font-semibold text-peligro">{estado.error}</p>}
     </form>
   );
 }

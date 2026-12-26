@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { EncabezadoPanel, TarjetaFormulario } from "@/components/admin/piezas-panel";
 import { FormularioResena } from "@/components/admin/formulario-resena";
 import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -21,14 +21,13 @@ async function ContenidoNuevaResena() {
 
 export default function PaginaNuevaResena() {
   return (
-    <main className="flex flex-col gap-8 py-2">
-      <Link href="/admin/resenas" className="inline-flex min-h-11 items-center self-start underline">
-        Volver a reseñas
-      </Link>
-      <h1 className="text-2xl font-bold">Agregar reseña</h1>
-      <Suspense>
-        <ContenidoNuevaResena />
-      </Suspense>
+    <main className="flex flex-col gap-8">
+      <EncabezadoPanel titulo="Agregar reseña" volver={{ href: "/admin/resenas", texto: "Volver a reseñas" }} />
+      <TarjetaFormulario>
+        <Suspense>
+          <ContenidoNuevaResena />
+        </Suspense>
+      </TarjetaFormulario>
     </main>
   );
 }

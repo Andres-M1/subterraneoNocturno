@@ -134,7 +134,7 @@ async function guardarNumero(
 
   updateTag(ETIQUETA_NUMEROS);
   // Va fuera del try porque redirect() funciona lanzando una excepción.
-  redirect("/admin");
+  redirect("/admin/numeros");
 }
 
 export type EstadoBorrarNumero = { error?: string };

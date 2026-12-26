@@ -7,7 +7,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type ChangeEvent,
   type FormEvent,
 } from "react";
 import type { EstadoFormularioNota } from "@/app/admin/(panel)/notas/acciones";
@@ -19,6 +18,10 @@ import { compararNombres } from "@/lib/nombres-bandas";
 import type { PdfAbierto } from "@/lib/pdf-navegador";
 import { MARCA_NEGRITA, MARCA_SUBTITULO } from "@/lib/texto-nota";
 import { LARGO_MAXIMO_TEXTO_NOTA, MAXIMO_PAGINAS_NOTA } from "@/lib/validaciones";
+import { Boton } from "./boton";
+import { estiloAviso, estiloAyuda, estiloCampo, estiloCuadroTexto, estiloEtiqueta, estiloGrupo, estiloTituloGrupo } from "./estilos-panel";
+import { MensajeError, MensajeProgreso } from "./piezas-panel";
+import { SelectorArchivo } from "./selector-archivo";
 
 type AccionNota = (
   estadoAnterior: EstadoFormularioNota,
@@ -55,11 +58,6 @@ type Pagina =
   | { clave: string; tipo: "guardada"; url: string }
   | { clave: string; tipo: "nueva"; archivo: File; vistaPrevia: string; aviso?: string };
 
-const estiloCampo = "min-h-11 rounded border border-texto/40 bg-transparent px-3 text-base";
-const estiloAyuda = "text-sm text-texto/70";
-const estiloBotonChico =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded border border-texto/40 px-4 hover:border-texto disabled:cursor-not-allowed disabled:opacity-40";
-const estiloAviso = "rounded border border-amber-400/60 p-3 text-sm text-amber-200";
 
 // Alto de la vista previa de cada página: suficiente para revisarla.
 const ALTO_VISTA_PREVIA = 640;
@@ -177,11 +175,7 @@ export function FormularioNota({
 
   // --- Páginas ---
 
-  async function elegirImagenes(evento: ChangeEvent<HTMLInputElement>) {
-    const entrada = evento.currentTarget;
-    const archivos = Array.from(entrada.files ?? []);
-    // Se vacía para poder volver a elegir los mismos archivos.
-    entrada.value = "";
+  async function elegirImagenes(archivos: File[]) {
     if (archivos.length === 0) return;
     setErrorLocal(undefined);
     setAvisoPaginas(undefined);
@@ -217,10 +211,8 @@ export function FormularioNota({
     if (avisos.length > 0) setAvisoPaginas(avisos.join(" "));
   }
 
-  async function elegirPdf(evento: ChangeEvent<HTMLInputElement>) {
-    const entrada = evento.currentTarget;
-    const archivo = entrada.files?.[0];
-    entrada.value = "";
+  async function elegirPdf(archivos: File[]) {
+    const [archivo] = archivos;
     if (!archivo) return;
     setErrorLocal(undefined);
     setAvisoPaginas(undefined);
@@ -381,7 +373,7 @@ export function FormularioNota({
     <form onSubmit={alEnviar} className="flex flex-col gap-5">
       {valoresIniciales && <input type="hidden" name="id" value={valoresIniciales.id} />}
 
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Título
         <input
           name="titulo"
@@ -393,7 +385,7 @@ export function FormularioNota({
       </label>
 
       <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           Fecha
           <input
             name="fecha"
@@ -403,8 +395,8 @@ export function FormularioNota({
             className={estiloCampo}
           />
         </label>
-        <label className="flex flex-col gap-1">
-          Autor (opcional)
+        <label className={estiloEtiqueta}>
+          <span>Autor <span className={estiloAyuda}>(opcional)</span></span>
           <input
             name="autor"
             defaultValue={valoresIniciales?.autor ?? ""}
@@ -414,8 +406,8 @@ export function FormularioNota({
         </label>
       </div>
 
-      <fieldset className="flex flex-col gap-3 rounded border border-texto/20 p-4">
-        <legend className="px-1">¿De quién es la nota?</legend>
+      <fieldset className={estiloGrupo}>
+        <legend className={estiloTituloGrupo}>¿De quién es la nota?</legend>
         {quedoSinDuenio && (
           <p className={estiloAviso}>
             Esta nota quedó sin dueño porque se borró su ilustrador o su banda. Elegí a quién
@@ -429,7 +421,7 @@ export function FormularioNota({
               { valor: "banda", texto: "De una banda" },
             ] as const
           ).map((opcion) => (
-            <label key={opcion.valor} className="flex min-h-11 cursor-pointer items-center gap-2">
+            <label key={opcion.valor} className="flex min-h-11 cursor-pointer items-center gap-2 font-normal">
               <input
                 type="radio"
                 name="tipoDuenio"
@@ -439,14 +431,14 @@ export function FormularioNota({
                   setTipoDuenio(opcion.valor);
                   setIdDuenio("");
                 }}
-                className="h-5 w-5"
+                className="h-5 w-5 accent-acento"
               />
               {opcion.texto}
             </label>
           ))}
         </div>
         {tipoDuenio && (
-          <label className="flex flex-col gap-1">
+          <label className={estiloEtiqueta}>
             {tipoDuenio === "banda" ? "Banda" : "Ilustrador"}
             {opcionesDuenio.length === 0 ? (
               <span className={estiloAyuda}>
@@ -459,7 +451,7 @@ export function FormularioNota({
                 value={idDuenio}
                 onChange={(evento) => setIdDuenio(evento.target.value)}
                 required
-                className={`${estiloCampo} bg-fondo`}
+                className={estiloCampo}
               >
                 <option value="">Elegí uno…</option>
                 {opcionesDuenio.map((opcion) => (
@@ -473,24 +465,19 @@ export function FormularioNota({
         )}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-3 rounded border border-texto/20 p-4">
-        <legend className="px-1">Texto (opcional si hay páginas)</legend>
+      <fieldset className={estiloGrupo}>
+        <legend className={estiloTituloGrupo}>Texto (opcional si hay páginas)</legend>
         <p className={estiloAyuda}>
           Dejá una línea vacía entre párrafos. Para un subtítulo o una negrita, elegí el texto y
           tocá el botón.
         </p>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={alternarSubtitulo}
-            disabled={ocupado}
-            className={estiloBotonChico}
-          >
+          <Boton onClick={alternarSubtitulo} disabled={ocupado}>
             Subtítulo
-          </button>
-          <button type="button" onClick={ponerNegrita} disabled={ocupado} className={estiloBotonChico}>
-            <strong>Negrita</strong>
-          </button>
+          </Boton>
+          <Boton onClick={ponerNegrita} disabled={ocupado}>
+            Negrita
+          </Boton>
         </div>
         <textarea
           ref={cuadroTexto}
@@ -500,56 +487,43 @@ export function FormularioNota({
           maxLength={LARGO_MAXIMO_TEXTO_NOTA}
           rows={12}
           aria-label="Texto de la nota"
-          className="rounded border border-texto/40 bg-transparent px-3 py-2 text-base"
+          className={estiloCuadroTexto}
         />
         {texto.trim() !== "" && (
           <div className="flex flex-col gap-2">
             <p className={estiloAyuda}>Así se va a ver:</p>
-            <div className="rounded border border-texto/20 p-4">
+            <div className="rounded-sm border border-linea-fuerte bg-fondo/60 p-4">
               <TextoNota texto={texto} />
             </div>
           </div>
         )}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-3 rounded border border-texto/20 p-4">
-        <legend className="px-1">Páginas en imágenes (opcional si hay texto)</legend>
+      <fieldset className={estiloGrupo}>
+        <legend className={estiloTituloGrupo}>Páginas en imágenes (opcional si hay texto)</legend>
         <p className={estiloAyuda}>
           Hasta {MAXIMO_PAGINAS_NOTA} páginas. Podés elegir varias imágenes juntas (JPG, PNG o
           WebP) o un PDF: cada página del PDF se convierte en una imagen. Después ordenalas con
           las flechas.
         </p>
 
-        <div className="flex flex-wrap gap-2">
-          <label
-            className={`${estiloBotonChico} focus-within:outline-2 focus-within:outline-texto ${
-              ocupado || lugaresLibres === 0 ? "pointer-events-none opacity-40" : ""
-            }`}
-          >
-            Agregar imágenes
-            <input
-              type="file"
-              multiple
-              accept={TIPOS_MIME_POR_TIPO.nota.join(",")}
-              onChange={elegirImagenes}
-              disabled={ocupado || lugaresLibres === 0}
-              className="sr-only"
-            />
-          </label>
-          <label
-            className={`${estiloBotonChico} focus-within:outline-2 focus-within:outline-texto ${
-              ocupado || lugaresLibres === 0 ? "pointer-events-none opacity-40" : ""
-            }`}
-          >
-            Agregar PDF
-            <input
-              type="file"
-              accept="application/pdf,.pdf"
-              onChange={elegirPdf}
-              disabled={ocupado || lugaresLibres === 0}
-              className="sr-only"
-            />
-          </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectorArchivo
+            tipo="imagen"
+            titulo="Agregar imágenes"
+            tiposAceptados={TIPOS_MIME_POR_TIPO.nota}
+            multiple
+            mostrarElegido={false}
+            disabled={ocupado || lugaresLibres === 0}
+            alElegir={(archivos) => void elegirImagenes(archivos)}
+          />
+          <SelectorArchivo
+            tipo="pdf"
+            titulo="Agregar un PDF"
+            mostrarElegido={false}
+            disabled={ocupado || lugaresLibres === 0}
+            alElegir={(archivos) => void elegirPdf(archivos)}
+          />
         </div>
 
         <p className={estiloAyuda} aria-live="polite">
@@ -566,7 +540,7 @@ export function FormularioNota({
             {paginas.map((pagina, indice) => (
               <li
                 key={pagina.clave}
-                className="flex flex-col gap-2 rounded border border-texto/20 p-3"
+                className="flex flex-col gap-2 rounded-sm border border-linea-fuerte bg-superficie-alta/50 p-3"
               >
                 <p className="font-medium">Página {indice + 1}</p>
                 {pagina.tipo === "nueva" ? (
@@ -591,34 +565,31 @@ export function FormularioNota({
                 {pagina.tipo === "nueva" && pagina.aviso && (
                   <p className={estiloAviso}>{pagina.aviso}</p>
                 )}
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
+                <div className="mt-auto flex flex-wrap items-center gap-2">
+                  <Boton
                     onClick={() => moverPagina(indice, -1)}
                     disabled={ocupado || indice === 0}
                     aria-label={`Subir la página ${indice + 1}`}
-                    className={estiloBotonChico}
                   >
-                    ↑ Subir
-                  </button>
-                  <button
-                    type="button"
+                    <span aria-hidden="true">↑</span> Subir
+                  </Boton>
+                  <Boton
                     onClick={() => moverPagina(indice, 1)}
                     disabled={ocupado || indice === paginas.length - 1}
                     aria-label={`Bajar la página ${indice + 1}`}
-                    className={estiloBotonChico}
                   >
-                    ↓ Bajar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => quitarPagina(pagina.clave)}
-                    disabled={ocupado}
-                    aria-label={`Quitar la página ${indice + 1}`}
-                    className={`${estiloBotonChico} text-peligro`}
-                  >
-                    Quitar
-                  </button>
+                    <span aria-hidden="true">↓</span> Bajar
+                  </Boton>
+                  <div className="ml-auto border-l border-linea-fuerte pl-3">
+                    <Boton
+                      variante="peligro"
+                      onClick={() => quitarPagina(pagina.clave)}
+                      disabled={ocupado}
+                      aria-label={`Quitar la página ${indice + 1}`}
+                    >
+                      Quitar
+                    </Boton>
+                  </div>
                 </div>
               </li>
             ))}
@@ -626,16 +597,12 @@ export function FormularioNota({
         )}
       </fieldset>
 
-      <p aria-live="polite">{progreso}</p>
-      <p role="alert" className="text-peligro">{mensajeError}</p>
+      <MensajeProgreso>{progreso}</MensajeProgreso>
+      <MensajeError>{mensajeError}</MensajeError>
 
-      <button
-        type="submit"
-        disabled={ocupado}
-        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
-      >
-        {guardando ? "Guardando…" : textoBoton}
-      </button>
+      <Boton type="submit" variante="principal" disabled={ocupado} className="self-start sm:min-w-56">
+        {ocupado ? "Guardando…" : textoBoton}
+      </Boton>
     </form>
   );
 }

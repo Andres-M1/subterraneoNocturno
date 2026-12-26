@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import {
   startTransition,
   useActionState,
@@ -8,14 +7,17 @@ import {
   useId,
   useRef,
   useState,
-  type ChangeEvent,
   type FormEvent,
 } from "react";
 import type { EstadoFormularioResena } from "@/app/admin/(panel)/resenas/acciones";
 import { TIPOS_MIME_POR_TIPO } from "@/lib/archivos";
-import { ErrorImagen, miniaturaDeImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
+import { ErrorImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
 import { compararNombres, normalizarNombreBanda } from "@/lib/nombres-bandas";
 import { ANIO_MINIMO_DISCO } from "@/lib/validaciones";
+import { Boton } from "./boton";
+import { estiloAyuda, estiloCampo, estiloEtiqueta, estiloGrupo, estiloTituloGrupo } from "./estilos-panel";
+import { MensajeError, MensajeProgreso } from "./piezas-panel";
+import { SelectorArchivo } from "./selector-archivo";
 
 type AccionResena = (
   estadoAnterior: EstadoFormularioResena,
@@ -40,10 +42,6 @@ type Props = {
   anioMaximo: number;
 };
 
-const estiloCampo = "min-h-11 rounded border border-texto/40 bg-transparent px-3 text-base";
-const estiloAyuda = "text-sm text-texto/70";
-const estiloBotonChico =
-  "inline-flex min-h-11 cursor-pointer items-center rounded border border-texto/40 px-4 hover:border-texto";
 
 export function FormularioResena({
   accion,
@@ -55,8 +53,8 @@ export function FormularioResena({
   const idListaBandas = useId();
   const [estado, guardar, guardando] = useActionState(accion, {});
   const [pais, setPais] = useState(valoresIniciales?.pais ?? "");
-  // Imagen recién elegida, todavía sin subir (con su miniatura para mostrarla).
-  const [imagenNueva, setImagenNueva] = useState<{ archivo: File; miniatura: string }>();
+  // Imagen recién elegida, todavía sin subir (el selector muestra su miniatura).
+  const [imagenNueva, setImagenNueva] = useState<{ archivo: File }>();
   const [errorLocal, setErrorLocal] = useState<string>();
   const [progresoSubida, setProgresoSubida] = useState<string>();
   // Si el guardado falla, al reintentar se reutiliza la imagen ya subida.
@@ -78,24 +76,6 @@ export function FormularioResena({
     if (normalizado && bandaCargada) setPais(bandaCargada.pais);
   }
 
-  async function elegirImagen(evento: ChangeEvent<HTMLInputElement>) {
-    const entrada = evento.currentTarget;
-    const archivo = entrada.files?.[0];
-    // Se vacía para poder volver a elegir el mismo archivo.
-    entrada.value = "";
-    if (!archivo) return;
-    setErrorLocal(undefined);
-
-    if (!TIPOS_MIME_POR_TIPO.resena.includes(archivo.type)) {
-      setErrorLocal("La imagen tiene que ser JPG, PNG o WebP.");
-      return;
-    }
-    try {
-      setImagenNueva({ archivo, miniatura: await miniaturaDeImagen(archivo) });
-    } catch (error) {
-      setErrorLocal(error instanceof ErrorImagen ? error.message : "No se pudo leer la imagen.");
-    }
-  }
 
   async function subirImagen(archivo: File) {
     const urlGuardada = urlsYaSubidas.current.get(archivo);
@@ -152,7 +132,7 @@ export function FormularioResena({
     <form onSubmit={alEnviar} className="flex flex-col gap-5">
       {valoresIniciales && <input type="hidden" name="id" value={valoresIniciales.id} />}
 
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Banda
         <span className={estiloAyuda}>
           Al escribir aparecen las bandas ya cargadas. También podés poner una que no esté.
@@ -174,7 +154,7 @@ export function FormularioResena({
         </datalist>
       </label>
 
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Disco
         <input
           name="disco"
@@ -186,7 +166,7 @@ export function FormularioResena({
       </label>
 
       <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           Año
           <input
             name="anio"
@@ -204,7 +184,7 @@ export function FormularioResena({
             className={estiloCampo}
           />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           País
           <input
             name="pais"
@@ -217,72 +197,22 @@ export function FormularioResena({
         </label>
       </div>
 
-      <fieldset className="flex flex-col gap-3 rounded border border-texto/20 p-4">
-        <legend className="px-1">Imagen</legend>
-        <p className={estiloAyuda}>
-          La portada del disco con la reseña. JPG, PNG o WebP: se achica sola antes de subirla.
-        </p>
-
-        {imagenNueva ? (
-          <>
-            {/* Miniatura local (data:), todavía sin subir: next/image no la acepta. */}
-            <img
-              src={imagenNueva.miniatura}
-              alt="Imagen nueva elegida"
-              className="h-40 w-auto self-start rounded bg-black object-contain"
-            />
-            <p className={estiloAyuda}>Imagen nueva: se sube al guardar.</p>
-          </>
-        ) : (
-          valoresIniciales && (
-            <Image
-              src={valoresIniciales.imagenUrl}
-              alt="Imagen actual"
-              width={160}
-              height={160}
-              className="h-40 w-auto self-start rounded bg-black object-contain"
-            />
-          )
-        )}
-
-        <div className="flex flex-wrap gap-2">
-          <label
-            className={`${estiloBotonChico} focus-within:outline-2 focus-within:outline-texto ${
-              ocupado ? "pointer-events-none opacity-60" : ""
-            }`}
-          >
-            {imagenNueva || valoresIniciales ? "Cambiar imagen" : "Elegir imagen"}
-            <input
-              type="file"
-              accept={TIPOS_MIME_POR_TIPO.resena.join(",")}
-              onChange={elegirImagen}
-              disabled={ocupado}
-              className="sr-only"
-            />
-          </label>
-          {imagenNueva && valoresIniciales && (
-            <button
-              type="button"
-              onClick={() => setImagenNueva(undefined)}
-              disabled={ocupado}
-              className={estiloBotonChico}
-            >
-              Dejar la actual
-            </button>
-          )}
-        </div>
-      </fieldset>
-
-      <p aria-live="polite">{progresoSubida}</p>
-      <p role="alert" className="text-peligro">{mensajeError}</p>
-
-      <button
-        type="submit"
+      <SelectorArchivo
+        tipo="imagen"
+        titulo="Imagen"
+        ayuda="La portada del disco con la reseña."
+        tiposAceptados={TIPOS_MIME_POR_TIPO.resena}
         disabled={ocupado}
-        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
-      >
-        {guardando ? "Guardando…" : textoBoton}
-      </button>
+        imagenActualUrl={valoresIniciales?.imagenUrl}
+        alElegir={(archivos) => setImagenNueva(archivos[0] ? { archivo: archivos[0] } : undefined)}
+      />
+
+      <MensajeProgreso>{progresoSubida}</MensajeProgreso>
+      <MensajeError>{mensajeError}</MensajeError>
+
+      <Boton type="submit" variante="principal" disabled={ocupado} className="self-start sm:min-w-56">
+        {ocupado ? "Guardando…" : textoBoton}
+      </Boton>
     </form>
   );
 }

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { EncabezadoPanel, TarjetaFormulario } from "@/components/admin/piezas-panel";
 import { FormularioNota } from "@/components/admin/formulario-nota";
 import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -22,34 +22,33 @@ async function ContenidoEditarNota({ params }: PageProps<"/admin/notas/[id]/edit
 
   return (
     <>
-      <h1 className="text-2xl font-bold break-words">Editar «{nota.titulo}»</h1>
-      <FormularioNota
-        accion={editarNota}
-        textoBoton="Guardar cambios"
-        ilustradores={ilustradores}
-        bandas={bandas}
-        fechaHoy={hoyEnArgentina()}
-        valoresIniciales={{
-          id: nota.id,
-          titulo: nota.titulo,
-          fecha: fechaIso(nota.fecha),
-          autor: nota.autor,
-          texto: nota.texto,
-          paginasUrls: nota.paginasUrls,
-          tipoDuenio: nota.ilustradorId ? "ilustrador" : nota.bandaId ? "banda" : null,
-          idDuenio: nota.ilustradorId ?? nota.bandaId,
-        }}
-      />
+      <EncabezadoPanel titulo={`Editar «${nota.titulo}»`} volver={{ href: "/admin/notas", texto: "Volver a notas" }} />
+      <TarjetaFormulario>
+        <FormularioNota
+          accion={editarNota}
+          textoBoton="Guardar cambios"
+          ilustradores={ilustradores}
+          bandas={bandas}
+          fechaHoy={hoyEnArgentina()}
+          valoresIniciales={{
+            id: nota.id,
+            titulo: nota.titulo,
+            fecha: fechaIso(nota.fecha),
+            autor: nota.autor,
+            texto: nota.texto,
+            paginasUrls: nota.paginasUrls,
+            tipoDuenio: nota.ilustradorId ? "ilustrador" : nota.bandaId ? "banda" : null,
+            idDuenio: nota.ilustradorId ?? nota.bandaId,
+          }}
+        />
+      </TarjetaFormulario>
     </>
   );
 }
 
 export default function PaginaEditarNota(props: PageProps<"/admin/notas/[id]/editar">) {
   return (
-    <main className="flex flex-col gap-8 py-2">
-      <Link href="/admin/notas" className="inline-flex min-h-11 items-center self-start underline">
-        Volver a notas
-      </Link>
+    <main className="flex flex-col gap-8">
       <Suspense>
         <ContenidoEditarNota {...props} />
       </Suspense>

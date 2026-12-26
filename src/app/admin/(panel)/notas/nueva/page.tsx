@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { EncabezadoPanel, TarjetaFormulario } from "@/components/admin/piezas-panel";
 import { FormularioNota } from "@/components/admin/formulario-nota";
 import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -25,14 +25,13 @@ async function ContenidoNuevaNota() {
 
 export default function PaginaNuevaNota() {
   return (
-    <main className="flex flex-col gap-8 py-2">
-      <Link href="/admin/notas" className="inline-flex min-h-11 items-center self-start underline">
-        Volver a notas
-      </Link>
-      <h1 className="text-2xl font-bold">Agregar nota</h1>
-      <Suspense>
-        <ContenidoNuevaNota />
-      </Suspense>
+    <main className="flex flex-col gap-8">
+      <EncabezadoPanel titulo="Agregar nota" volver={{ href: "/admin/notas", texto: "Volver a notas" }} />
+      <TarjetaFormulario>
+        <Suspense>
+          <ContenidoNuevaNota />
+        </Suspense>
+      </TarjetaFormulario>
     </main>
   );
 }

@@ -1,7 +1,14 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
+import { BotonLink } from "@/components/admin/boton";
 import { BotonBorrar } from "@/components/admin/boton-borrar";
+import {
+  EncabezadoPanel,
+  FilaLista,
+  ListaPanel,
+  ListaVacia,
+  SubtituloPanel,
+} from "@/components/admin/piezas-panel";
 import { separarRecitales } from "@/lib/agenda";
 import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -12,40 +19,44 @@ type Recital = Awaited<ReturnType<typeof db.recital.findMany>>[number];
 
 function ListaRecitales({ recitales }: { recitales: Recital[] }) {
   return (
-    <ul className="flex flex-col gap-6">
+    <ListaPanel>
       {recitales.map((recital) => (
-        <li key={recital.id} className="flex gap-4">
-          <Image
-            src={recital.flyerUrl}
-            alt={`Flyer de ${recital.titulo}`}
-            width={80}
-            height={100}
-            className="h-25 w-20 shrink-0 rounded object-cover"
-          />
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className="font-medium">{recital.titulo}</p>
-            <p className="text-sm text-texto/70">
-              {fechaLarga(recital.fecha)}
-              {recital.hora && ` · ${recital.hora} h`} · {recital.lugar}, {recital.ciudad}
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/admin/agenda/${recital.id}/editar`}
-                className="inline-flex min-h-11 items-center px-2 underline"
-              >
-                Editar
-              </Link>
-              <BotonBorrar
-                id={recital.id}
-                accion={borrarRecital}
-                textoBoton="Borrar"
-                mensajeConfirmacion={`¿Borrar el recital «${recital.titulo}»? Se borran sus datos y su flyer de la web. No se puede deshacer.`}
-              />
-            </div>
-          </div>
-        </li>
+        <FilaLista
+          key={recital.id}
+          miniatura={
+            <Image
+              src={recital.flyerUrl}
+              alt=""
+              width={80}
+              height={100}
+              className="h-25 w-20 rounded-sm bg-black object-cover"
+            />
+          }
+          titulo={recital.titulo}
+          acciones={
+            <BotonLink href={`/admin/agenda/${recital.id}/editar`} aria-label={`Editar ${recital.titulo}`}>
+              Editar
+            </BotonLink>
+          }
+          borrar={
+            <BotonBorrar
+              id={recital.id}
+              accion={borrarRecital}
+              textoBoton="Borrar"
+              mensajeConfirmacion={`¿Borrar el recital «${recital.titulo}»? Se borran sus datos y su flyer de la web. No se puede deshacer.`}
+            />
+          }
+        >
+          <p>
+            {fechaLarga(recital.fecha)}
+            {recital.hora && ` · ${recital.hora} h`}
+          </p>
+          <p>
+            {recital.lugar}, {recital.ciudad}
+          </p>
+        </FilaLista>
       ))}
-    </ul>
+    </ListaPanel>
   );
 }
 
@@ -54,30 +65,27 @@ async function PanelAgenda() {
   const recitales = await db.recital.findMany({ orderBy: [{ fecha: "asc" }, { hora: "asc" }] });
   const { proximos, anteriores } = separarRecitales(recitales);
 
+  if (recitales.length === 0) {
+    return (
+      <ListaVacia texto="Todavía no hay recitales." href="/admin/agenda/nuevo" textoBoton="Agregar el primero" />
+    );
+  }
+
   return (
     <>
-      <Link
-        href="/admin/agenda/nuevo"
-        className="inline-flex min-h-11 items-center self-start rounded bg-acento px-4 font-medium text-fondo"
-      >
-        Agregar recital
-      </Link>
-
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold">Próximos</h2>
+        <SubtituloPanel>Próximos</SubtituloPanel>
         {proximos.length > 0 ? (
           <ListaRecitales recitales={proximos} />
         ) : (
-          <p className="text-texto/70">No hay recitales próximos.</p>
+          <p className="text-apagado">No hay recitales próximos.</p>
         )}
       </section>
 
       {anteriores.length > 0 && (
         <section className="flex flex-col gap-4">
-          <h2 className="text-xl font-bold">Anteriores</h2>
-          <p className="text-sm text-texto/70">
-            Pasan acá solos al día siguiente del recital.
-          </p>
+          <SubtituloPanel>Anteriores</SubtituloPanel>
+          <p className="text-sm text-apagado">Pasan acá solos al día siguiente del recital.</p>
           <ListaRecitales recitales={anteriores} />
         </section>
       )}
@@ -87,8 +95,8 @@ async function PanelAgenda() {
 
 export default function PaginaAgendaAdmin() {
   return (
-    <main className="flex flex-col gap-8 py-2">
-      <h1 className="text-2xl font-bold">Agenda</h1>
+    <main className="flex flex-col gap-8">
+      <EncabezadoPanel titulo="Agenda" accion={{ href: "/admin/agenda/nuevo", texto: "Agregar recital" }} />
       <Suspense>
         <PanelAgenda />
       </Suspense>

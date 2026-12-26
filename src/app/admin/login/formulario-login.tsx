@@ -1,17 +1,17 @@
 "use client";
 
 import { useActionState } from "react";
+import { Boton } from "@/components/admin/boton";
+import { estiloCampo, estiloEtiqueta } from "@/components/admin/estilos-panel";
+import { MensajeError } from "@/components/admin/piezas-panel";
 import { iniciarSesion } from "./acciones";
-
-const estiloCampo =
-  "min-h-11 rounded border border-texto/40 bg-transparent px-3 text-base";
 
 export function FormularioLogin() {
   const [estado, enviar, enviando] = useActionState(iniciarSesion, {});
 
   return (
-    <form action={enviar} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1">
+    <form action={enviar} className="flex flex-col gap-5">
+      <label className={estiloEtiqueta}>
         Usuario
         <input
           name="usuario"
@@ -23,7 +23,7 @@ export function FormularioLogin() {
           className={estiloCampo}
         />
       </label>
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Contraseña
         <input
           name="clave"
@@ -33,13 +33,10 @@ export function FormularioLogin() {
           className={estiloCampo}
         />
       </label>
-      <p role="alert" className="text-peligro">{estado.error}</p>
-      <button
-        type="submit"
-        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo"
-      >
+      <MensajeError>{estado.error}</MensajeError>
+      <Boton type="submit" variante="principal" disabled={enviando}>
         {enviando ? "Iniciando sesión…" : "Iniciar sesión"}
-      </button>
+      </Boton>
     </form>
   );
 }

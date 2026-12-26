@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { EncabezadoPanel, TarjetaFormulario } from "@/components/admin/piezas-panel";
 import { FormularioNoticia } from "@/components/admin/formulario-noticia";
 import { exigirAdmin } from "@/lib/auth";
 import { hoyEnArgentina } from "@/lib/fechas";
@@ -18,14 +18,13 @@ async function ContenidoNuevaNoticia() {
 
 export default function PaginaNuevaNoticia() {
   return (
-    <main className="flex flex-col gap-8 py-2">
-      <Link href="/admin/noticias" className="inline-flex min-h-11 items-center self-start underline">
-        Volver a noticias
-      </Link>
-      <h1 className="text-2xl font-bold">Agregar noticia</h1>
-      <Suspense>
-        <ContenidoNuevaNoticia />
-      </Suspense>
+    <main className="flex flex-col gap-8">
+      <EncabezadoPanel titulo="Agregar noticia" volver={{ href: "/admin/noticias", texto: "Volver a noticias" }} />
+      <TarjetaFormulario>
+        <Suspense>
+          <ContenidoNuevaNoticia />
+        </Suspense>
+      </TarjetaFormulario>
     </main>
   );
 }

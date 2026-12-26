@@ -3,42 +3,50 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { IconoMenu, type NombreIcono } from "@/components/publico/iconos-menu";
 
 // Secciones del panel. Para sumar una, agregá una línea acá.
-const SECCIONES_PANEL = [
-  { href: "/admin", texto: "Números" },
-  { href: "/admin/agenda", texto: "Agenda" },
-  { href: "/admin/noticias", texto: "Noticias" },
-  { href: "/admin/bandas", texto: "Bandas" },
-  { href: "/admin/resenas", texto: "Reseñas" },
-  { href: "/admin/ilustradores", texto: "Ilustradores" },
-  { href: "/admin/notas", texto: "Notas" },
-] as const;
+export const SECCIONES_PANEL: { href: string; texto: string; icono: NombreIcono }[] = [
+  { href: "/admin", texto: "Inicio", icono: "inicio" },
+  { href: "/admin/numeros", texto: "Números", icono: "ediciones" },
+  { href: "/admin/agenda", texto: "Agenda", icono: "agenda" },
+  { href: "/admin/noticias", texto: "Noticias", icono: "noticias" },
+  { href: "/admin/bandas", texto: "Bandas", icono: "bandas" },
+  { href: "/admin/resenas", texto: "Reseñas", icono: "resenas" },
+  { href: "/admin/ilustradores", texto: "Ilustradores", icono: "ilustradores" },
+  { href: "/admin/notas", texto: "Notas", icono: "notas" },
+];
 
+// Inicio solo cuando es exactamente /admin; las demás incluyen sus
+// subpáginas (por ejemplo, /admin/numeros/nuevo dentro de Números).
 function esSeccionActiva(rutaActual: string, href: string) {
-  // "/admin" es Números: también incluye /admin/nuevo y /admin/<id>/editar.
-  if (href === "/admin") {
-    return !SECCIONES_PANEL.some(
-      (seccion) => seccion.href !== "/admin" && rutaActual.startsWith(seccion.href),
-    );
-  }
+  if (href === "/admin") return rutaActual === "/admin";
   return rutaActual === href || rutaActual.startsWith(`${href}/`);
 }
 
-function ListaSecciones({ rutaActual }: { rutaActual: string | null }) {
+type Props = {
+  // El menú del celular lo usa para cerrarse al elegir una opción.
+  alElegir?: () => void;
+};
+
+function ListaSecciones({ rutaActual, alElegir }: Props & { rutaActual: string | null }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="flex flex-col gap-1">
       {SECCIONES_PANEL.map((seccion) => {
         const activa = rutaActual !== null && esSeccionActiva(rutaActual, seccion.href);
         return (
           <li key={seccion.href}>
             <Link
               href={seccion.href}
+              onClick={alElegir}
               aria-current={activa ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center rounded px-4 font-medium ${
-                activa ? "bg-acento text-fondo" : "border border-texto/40 hover:border-texto"
+              className={`flex min-h-12 items-center gap-4 rounded-sm border-l-2 px-3 text-sm uppercase tracking-[0.15em] transition-colors pantalla-baja:min-h-10 ${
+                activa
+                  ? "border-acento bg-linear-to-r from-acento/15 to-transparent text-acento-texto"
+                  : "border-transparent text-texto hover:bg-superficie hover:text-acento-texto"
               }`}
             >
+              <IconoMenu nombre={seccion.icono} />
               {seccion.texto}
             </Link>
           </li>
@@ -48,16 +56,14 @@ function ListaSecciones({ rutaActual }: { rutaActual: string | null }) {
   );
 }
 
-function SeccionesConRutaActual() {
-  return <ListaSecciones rutaActual={usePathname()} />;
+function SeccionesConRutaActual({ alElegir }: Props) {
+  return <ListaSecciones rutaActual={usePathname()} alElegir={alElegir} />;
 }
 
-export function MenuPanel() {
+export function MenuPanel({ alElegir }: Props) {
   return (
-    <nav aria-label="Secciones del panel">
-      <Suspense fallback={<ListaSecciones rutaActual={null} />}>
-        <SeccionesConRutaActual />
-      </Suspense>
-    </nav>
+    <Suspense fallback={<ListaSecciones rutaActual={null} alElegir={alElegir} />}>
+      <SeccionesConRutaActual alElegir={alElegir} />
+    </Suspense>
   );
 }

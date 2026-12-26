@@ -11,6 +11,10 @@ import {
 import type { EstadoFormularioNumero } from "@/app/admin/acciones";
 import { TIPOS_MIME_POR_TIPO } from "@/lib/archivos";
 import { ErrorImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
+import { Boton } from "./boton";
+import { estiloAyuda, estiloCampo, estiloCuadroTexto, estiloEtiqueta } from "./estilos-panel";
+import { MensajeError, MensajeProgreso } from "./piezas-panel";
+import { SelectorArchivo } from "./selector-archivo";
 
 type AccionNumero = (
   estadoAnterior: EstadoFormularioNumero,
@@ -34,8 +38,6 @@ type Props = {
   textoBoton: string;
 };
 
-const estiloCampo =
-  "min-h-11 rounded border border-texto/40 bg-transparent px-3 text-base";
 
 export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props) {
   const esEdicion = Boolean(valoresIniciales);
@@ -104,7 +106,7 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
     <form onSubmit={alEnviar} className="flex flex-col gap-5">
       {valoresIniciales && <input type="hidden" name="id" value={valoresIniciales.id} />}
 
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Título
         <input
           name="titulo"
@@ -116,7 +118,7 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
       </label>
 
       <div className="grid grid-cols-2 gap-4">
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           Número
           <input
             name="numero"
@@ -129,7 +131,7 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
             className={estiloCampo}
           />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className={estiloEtiqueta}>
           Fecha
           <input
             name="fecha"
@@ -141,34 +143,32 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
         </label>
       </div>
 
-      <label className="flex flex-col gap-1">
-        Descripción
+      <label className={estiloEtiqueta}>
+        <span>
+          Descripción <span className={estiloAyuda}>(opcional)</span>
+        </span>
         <textarea
           name="descripcion"
           defaultValue={valoresIniciales?.descripcion}
           maxLength={2000}
           rows={4}
-          className="rounded border border-texto/40 bg-transparent px-3 py-2 text-base"
+          className={estiloCuadroTexto}
         />
       </label>
 
-      <label className="flex flex-col gap-1">
-        Portada (JPG, PNG o WebP; se achica sola antes de subirla)
-        {esEdicion && (
-          <span className="text-sm text-texto/70">Dejalo vacío para mantener la actual.</span>
-        )}
-        <input
-          name="archivoPortada"
-          type="file"
-          accept={TIPOS_MIME_POR_TIPO.portada.join(",")}
-          required={!esEdicion}
-          className="min-h-11 py-2"
-        />
-      </label>
+      <SelectorArchivo
+        tipo="imagen"
+        titulo="Portada"
+        name="archivoPortada"
+        tiposAceptados={TIPOS_MIME_POR_TIPO.portada}
+        required={!esEdicion}
+        disabled={ocupado}
+        imagenActualUrl={valoresIniciales?.portadaUrl}
+      />
 
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Link de Google Drive (PDF o carpeta)
-        <span id="ayuda-link-carpeta" className="text-sm text-texto/70">
+        <span id="ayuda-link-carpeta" className={estiloAyuda}>
           Pegá el link del PDF o de la carpeta donde está. Antes, en Drive, tocá
           &quot;Compartir&quot; y elegí &quot;Cualquier persona con el enlace&quot; con
           permiso &quot;Lector&quot;. Si no, el público no lo va a poder abrir.
@@ -186,9 +186,9 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
         />
       </label>
 
-      <label className="flex flex-col gap-1">
-        Link del flipbook en FlipHTML5 (opcional)
-        <span id="ayuda-link-flipbook" className="text-sm text-texto/70">
+      <label className={estiloEtiqueta}>
+        <span>Link del flipbook en FlipHTML5 <span className={estiloAyuda}>(opcional)</span></span>
+        <span id="ayuda-link-flipbook" className={estiloAyuda}>
           Si el número está en FlipHTML5, pegá acá su link. Si no, dejalo vacío.
         </span>
         <input
@@ -203,16 +203,12 @@ export function FormularioNumero({ accion, valoresIniciales, textoBoton }: Props
         />
       </label>
 
-      <p aria-live="polite">{progresoSubida}</p>
-      <p role="alert" className="text-peligro">{mensajeError}</p>
+      <MensajeProgreso>{progresoSubida}</MensajeProgreso>
+      <MensajeError>{mensajeError}</MensajeError>
 
-      <button
-        type="submit"
-        disabled={ocupado}
-        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
-      >
-        {guardando ? "Guardando…" : textoBoton}
-      </button>
+      <Boton type="submit" variante="principal" disabled={ocupado} className="self-start sm:min-w-56">
+        {ocupado ? "Guardando…" : textoBoton}
+      </Boton>
     </form>
   );
 }

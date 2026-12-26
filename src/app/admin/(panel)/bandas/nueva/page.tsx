@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { EncabezadoPanel, TarjetaFormulario } from "@/components/admin/piezas-panel";
 import { FormularioBanda } from "@/components/admin/formulario-banda";
 import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -19,14 +19,13 @@ async function ContenidoNuevaBanda() {
 
 export default function PaginaNuevaBanda() {
   return (
-    <main className="flex flex-col gap-8 py-2">
-      <Link href="/admin/bandas" className="inline-flex min-h-11 items-center self-start underline">
-        Volver a bandas
-      </Link>
-      <h1 className="text-2xl font-bold">Agregar banda</h1>
-      <Suspense>
-        <ContenidoNuevaBanda />
-      </Suspense>
+    <main className="flex flex-col gap-8">
+      <EncabezadoPanel titulo="Agregar banda" volver={{ href: "/admin/bandas", texto: "Volver a bandas" }} />
+      <TarjetaFormulario>
+        <Suspense>
+          <ContenidoNuevaBanda />
+        </Suspense>
+      </TarjetaFormulario>
     </main>
   );
 }

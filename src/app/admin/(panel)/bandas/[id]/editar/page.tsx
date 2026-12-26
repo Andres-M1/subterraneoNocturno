@@ -1,7 +1,6 @@
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { EncabezadoPanel, TarjetaFormulario } from "@/components/admin/piezas-panel";
 import { FormularioBanda } from "@/components/admin/formulario-banda";
 import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -21,42 +20,34 @@ async function ContenidoEditarBanda({ params }: PageProps<"/admin/bandas/[id]/ed
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Editar {banda.nombre}</h1>
-      <Image
-        src={banda.imagenUrl}
-        alt={`Imagen actual de ${banda.nombre}`}
-        width={120}
-        height={120}
-        className="h-30 w-30 rounded bg-black object-contain"
-      />
-      <FormularioBanda
-        accion={editarBanda}
-        textoBoton="Guardar cambios"
-        bandasExistentes={bandasExistentes}
-        valoresIniciales={{
-          id: banda.id,
-          nombre: banda.nombre,
-          imagenUrl: banda.imagenUrl,
-          pais: banda.pais,
-          genero: banda.genero,
-          descripcion: banda.descripcion,
-          linkInstagram: banda.linkInstagram,
-          linkBandcamp: banda.linkBandcamp,
-          linkSpotify: banda.linkSpotify,
-          linkYoutube: banda.linkYoutube,
-          linkSitioWeb: banda.linkSitioWeb,
-        }}
-      />
+      <EncabezadoPanel titulo={`Editar ${banda.nombre}`} volver={{ href: "/admin/bandas", texto: "Volver a bandas" }} />
+      <TarjetaFormulario>
+        <FormularioBanda
+          accion={editarBanda}
+          textoBoton="Guardar cambios"
+          bandasExistentes={bandasExistentes}
+          valoresIniciales={{
+            id: banda.id,
+            nombre: banda.nombre,
+            imagenUrl: banda.imagenUrl,
+            pais: banda.pais,
+            genero: banda.genero,
+            descripcion: banda.descripcion,
+            linkInstagram: banda.linkInstagram,
+            linkBandcamp: banda.linkBandcamp,
+            linkSpotify: banda.linkSpotify,
+            linkYoutube: banda.linkYoutube,
+            linkSitioWeb: banda.linkSitioWeb,
+          }}
+        />
+      </TarjetaFormulario>
     </>
   );
 }
 
 export default function PaginaEditarBanda(props: PageProps<"/admin/bandas/[id]/editar">) {
   return (
-    <main className="flex flex-col gap-8 py-2">
-      <Link href="/admin/bandas" className="inline-flex min-h-11 items-center self-start underline">
-        Volver a bandas
-      </Link>
+    <main className="flex flex-col gap-8">
       <Suspense>
         <ContenidoEditarBanda {...props} />
       </Suspense>

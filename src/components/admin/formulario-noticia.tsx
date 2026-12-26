@@ -1,19 +1,21 @@
 "use client";
 
-import Image from "next/image";
 import {
   startTransition,
   useActionState,
   useEffect,
   useRef,
   useState,
-  type ChangeEvent,
   type FormEvent,
 } from "react";
 import type { EstadoFormularioNoticia } from "@/app/admin/(panel)/noticias/acciones";
 import { TIPOS_MIME_POR_TIPO } from "@/lib/archivos";
-import { ErrorImagen, miniaturaDeImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
+import { ErrorImagen, prepararYSubirImagen } from "@/lib/imagen-navegador";
 import { LARGO_MAXIMO_TEXTO_NOTICIA } from "@/lib/validaciones";
+import { Boton } from "./boton";
+import { estiloAyuda, estiloCampo, estiloCuadroTexto, estiloEtiqueta, estiloGrupo, estiloTituloGrupo } from "./estilos-panel";
+import { MensajeError, MensajeProgreso } from "./piezas-panel";
+import { SelectorArchivo } from "./selector-archivo";
 
 type AccionNoticia = (
   estadoAnterior: EstadoFormularioNoticia,
@@ -38,16 +40,12 @@ type Props = {
   textoBoton: string;
 };
 
-const estiloCampo = "min-h-11 rounded border border-texto/40 bg-transparent px-3 text-base";
-const estiloAyuda = "text-sm text-texto/70";
-const estiloBotonChico =
-  "inline-flex min-h-11 cursor-pointer items-center rounded border border-texto/40 px-4 hover:border-texto";
 
 export function FormularioNoticia({ accion, valoresIniciales, fechaPorDefecto, textoBoton }: Props) {
   const [estado, guardar, guardando] = useActionState(accion, {});
   const [largoTexto, setLargoTexto] = useState(valoresIniciales?.texto.length ?? 0);
-  // Imagen recién elegida, todavía sin subir (con su miniatura para mostrarla).
-  const [imagenNueva, setImagenNueva] = useState<{ archivo: File; miniatura: string }>();
+  // Imagen recién elegida, todavía sin subir (el selector muestra su miniatura).
+  const [imagenNueva, setImagenNueva] = useState<{ archivo: File }>();
   const [errorLocal, setErrorLocal] = useState<string>();
   const [progresoSubida, setProgresoSubida] = useState<string>();
   // Si el guardado falla, al reintentar se reutiliza la imagen ya subida.
@@ -58,24 +56,6 @@ export function FormularioNoticia({ accion, valoresIniciales, fechaPorDefecto, t
     if (estado.imagenRechazada) urlsYaSubidas.current.clear();
   }, [estado]);
 
-  async function elegirImagen(evento: ChangeEvent<HTMLInputElement>) {
-    const entrada = evento.currentTarget;
-    const archivo = entrada.files?.[0];
-    // Se vacía para poder volver a elegir el mismo archivo.
-    entrada.value = "";
-    if (!archivo) return;
-    setErrorLocal(undefined);
-
-    if (!TIPOS_MIME_POR_TIPO.noticia.includes(archivo.type)) {
-      setErrorLocal("La imagen tiene que ser JPG, PNG o WebP.");
-      return;
-    }
-    try {
-      setImagenNueva({ archivo, miniatura: await miniaturaDeImagen(archivo) });
-    } catch (error) {
-      setErrorLocal(error instanceof ErrorImagen ? error.message : "No se pudo leer la imagen.");
-    }
-  }
 
   async function subirImagen(archivo: File) {
     const urlGuardada = urlsYaSubidas.current.get(archivo);
@@ -125,7 +105,7 @@ export function FormularioNoticia({ accion, valoresIniciales, fechaPorDefecto, t
     <form onSubmit={alEnviar} className="flex flex-col gap-5">
       {valoresIniciales && <input type="hidden" name="id" value={valoresIniciales.id} />}
 
-      <label className="flex flex-col gap-1">
+      <label className={estiloEtiqueta}>
         Título
         <input
           name="titulo"
@@ -136,7 +116,7 @@ export function FormularioNoticia({ accion, valoresIniciales, fechaPorDefecto, t
         />
       </label>
 
-      <label className="flex flex-col gap-1 sm:max-w-56">
+      <label className={`${estiloEtiqueta} sm:max-w-56`}>
         Fecha
         <input
           name="fecha"
@@ -147,77 +127,32 @@ export function FormularioNoticia({ accion, valoresIniciales, fechaPorDefecto, t
         />
       </label>
 
-      <fieldset className="flex flex-col gap-3 rounded border border-texto/20 p-4">
-        <legend className="px-1">Imagen</legend>
-        <p className={estiloAyuda}>JPG, PNG o WebP: se achica sola antes de subirla.</p>
+      <SelectorArchivo
+        tipo="imagen"
+        titulo="Imagen"
+        tiposAceptados={TIPOS_MIME_POR_TIPO.noticia}
+        disabled={ocupado}
+        imagenActualUrl={valoresIniciales?.imagenUrl}
+        alElegir={(archivos) => setImagenNueva(archivos[0] ? { archivo: archivos[0] } : undefined)}
+      />
 
-        {imagenNueva ? (
-          <>
-            {/* Miniatura local (data:), todavía sin subir: next/image no la acepta. */}
-            <img
-              src={imagenNueva.miniatura}
-              alt="Imagen nueva elegida"
-              className="h-40 w-auto self-start rounded bg-black object-contain"
-            />
-            <p className={estiloAyuda}>Imagen nueva: se sube al guardar.</p>
-          </>
-        ) : (
-          valoresIniciales && (
-            <Image
-              src={valoresIniciales.imagenUrl}
-              alt="Imagen actual"
-              width={160}
-              height={160}
-              className="h-40 w-auto self-start rounded bg-black object-contain"
-            />
-          )
-        )}
-
-        <div className="flex flex-wrap gap-2">
-          <label
-            className={`${estiloBotonChico} focus-within:outline-2 focus-within:outline-texto ${
-              ocupado ? "pointer-events-none opacity-60" : ""
-            }`}
-          >
-            {imagenNueva || valoresIniciales ? "Cambiar imagen" : "Elegir imagen"}
-            <input
-              type="file"
-              accept={TIPOS_MIME_POR_TIPO.noticia.join(",")}
-              onChange={elegirImagen}
-              disabled={ocupado}
-              className="sr-only"
-            />
-          </label>
-          {imagenNueva && valoresIniciales && (
-            <button
-              type="button"
-              onClick={() => setImagenNueva(undefined)}
-              disabled={ocupado}
-              className={estiloBotonChico}
-            >
-              Dejar la actual
-            </button>
-          )}
-        </div>
-      </fieldset>
-
-      <label className="flex flex-col gap-1">
-        Texto corto (opcional)
+      <label className={estiloEtiqueta}>
+        <span>Texto corto <span className={estiloAyuda}>(opcional)</span></span>
         <textarea
           name="texto"
           defaultValue={valoresIniciales?.texto}
           maxLength={LARGO_MAXIMO_TEXTO_NOTICIA}
           rows={4}
           onChange={(evento) => setLargoTexto(evento.target.value.length)}
-          className={`${estiloCampo} py-2`}
+          className={estiloCuadroTexto}
         />
         <span className={estiloAyuda}>
           {largoTexto} de {LARGO_MAXIMO_TEXTO_NOTICIA} caracteres.
         </span>
       </label>
 
-      <label className="flex flex-col gap-1">
-        Link (opcional)
+      <label className={estiloEtiqueta}>
+        <span>Link <span className={estiloAyuda}>(opcional)</span></span>
         <span className={estiloAyuda}>
           Para leer más o comprar entradas. Copiá la dirección completa, que empieza con https://
         </span>
@@ -233,27 +168,38 @@ export function FormularioNoticia({ accion, valoresIniciales, fechaPorDefecto, t
         />
       </label>
 
-      <label className="flex min-h-11 cursor-pointer items-center gap-3">
-        <input
-          name="destacada"
-          type="checkbox"
-          value="si"
-          defaultChecked={valoresIniciales?.destacada ?? false}
-          className="h-5 w-5 accent-acento"
-        />
+      {/* Casilla con los colores del sitio: borde turquesa y, marcada, turquesa con tilde oscura. */}
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 self-start font-semibold">
+        <span className="relative inline-flex h-6 w-6 shrink-0">
+          <input
+            name="destacada"
+            type="checkbox"
+            value="si"
+            defaultChecked={valoresIniciales?.destacada ?? false}
+            className="peer h-6 w-6 cursor-pointer appearance-none rounded-sm border-2 border-acento/70 bg-superficie-alta transition-colors hover:border-acento checked:border-acento checked:bg-acento"
+          />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="pointer-events-none absolute inset-0 m-auto h-4 w-4 text-fondo opacity-0 peer-checked:opacity-100"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+        </span>
         Destacar en el inicio
       </label>
 
-      <p aria-live="polite">{progresoSubida}</p>
-      <p role="alert" className="text-peligro">{mensajeError}</p>
+      <MensajeProgreso>{progresoSubida}</MensajeProgreso>
+      <MensajeError>{mensajeError}</MensajeError>
 
-      <button
-        type="submit"
-        disabled={ocupado}
-        className="min-h-11 cursor-pointer rounded bg-acento px-4 font-medium text-fondo disabled:cursor-wait disabled:opacity-60"
-      >
-        {guardando ? "Guardando…" : textoBoton}
-      </button>
+      <Boton type="submit" variante="principal" disabled={ocupado} className="self-start sm:min-w-56">
+        {ocupado ? "Guardando…" : textoBoton}
+      </Boton>
     </form>
   );
 }
