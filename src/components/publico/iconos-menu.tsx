@@ -54,6 +54,13 @@ const DIBUJOS = {
       <path d="m3 6 9 7 9-7" />
     </>
   ),
+  // Diario
+  noticias: (
+    <>
+      <path d="M4 5h13v14H6a2 2 0 0 1-2-2Z" />
+      <path d="M17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4" />
+    </>
+  ),
   // Para secciones nuevas sin dibujo propio
   generico: <path d="M12 3 21 12 12 21 3 12Z" />,
 };

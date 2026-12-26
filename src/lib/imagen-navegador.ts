@@ -19,7 +19,7 @@ type AjustesAchicado = {
 // y portadas sigue nítido, y el archivo pesa mucho menos.
 const AJUSTES_COMUNES: AjustesAchicado = { ladoMaximo: 2000, calidades: [0.9] };
 
-// Las reseñas y las páginas de las notas traen el texto en la imagen: van más
+// Las reseñas, las páginas de las notas y las noticias traen el texto en la imagen: van más
 // grandes para que la letra chica se lea. Si pasan del tamaño máximo, se baja
 // la calidad de a poco.
 const AJUSTES_CON_TEXTO: AjustesAchicado = {
@@ -34,6 +34,7 @@ const AJUSTES_POR_TIPO: Record<TipoArchivo, AjustesAchicado> = {
   resena: AJUSTES_CON_TEXTO,
   ilustrador: AJUSTES_COMUNES,
   nota: AJUSTES_CON_TEXTO,
+  noticia: AJUSTES_CON_TEXTO,
 };
 
 export class ErrorImagen extends Error {}

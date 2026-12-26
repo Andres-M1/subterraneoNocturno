@@ -119,3 +119,18 @@ model Nota {
   @@index([ilustradorId, fecha])
   @@index([bandaId, fecha])
 }
+
+// Noticia breve: imagen con título y fecha, texto corto y link opcionales.
+// "destacada" la pone primero en el bloque del inicio (ver elegirNoticiasInicio).
+model Noticia {
+  id        String   @id @default(uuid())
+  titulo    String
+  fecha     DateTime @db.Date
+  texto     String?
+  link      String?
+  imagenUrl String
+  destacada Boolean  @default(false)
+  creadoEn  DateTime @default(now())
+
+  @@index([fecha])
+}

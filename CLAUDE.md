@@ -26,18 +26,20 @@ El panel lo usa una persona sin conocimientos técnicos: textos simples y sin pa
 ```
 src/
   app/
-    (publico)/            # Sitio: inicio, numeros, agenda, bandas, resenas, ilustradores, notas, sobre, contacto
-    admin/(panel)/        # Panel: números, agenda, bandas, reseñas, ilustradores, notas (cada página verifica la sesión)
+    (publico)/            # Sitio: inicio, numeros, agenda, noticias, bandas, resenas, ilustradores, notas, sobre, contacto
+    admin/(panel)/        # Panel: números, agenda, noticias, bandas, reseñas, ilustradores, notas (cada página verifica la sesión)
     admin/login/          # Login
     api/subida/           # Permiso para subir una imagen a Blob
   components/publico/, components/admin/
     publico/imagen-ampliable.tsx  # Visor único de imágenes (Agenda, Reseñas y Notas)
     publico/lista-alfabetica.tsx  # Lista A-Z con buscador (Bandas e Ilustradores)
+    publico/carrusel-agenda.tsx   # Carrusel de la Agenda del inicio (sin librerías)
   lib/
     sitio.ts              # Menú, lema y links externos del sitio
     validaciones.ts       # Esquemas de Zod
     archivos.ts, imagen-navegador.ts, blob.ts  # Reglas, achicado y verificación de imágenes
     texto-nota.ts         # Formato del texto de las notas (sin HTML)
+    noticias.ts           # Noticias y elegirNoticiasInicio (las 3 del inicio; la usa también el panel)
     pdf-navegador.ts      # PDF → imágenes en el navegador del panel (pdf.js, carga diferida)
     db.ts, auth.ts
   proxy.ts                # Primera barrera para /admin
@@ -55,6 +57,7 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
   - Texto: línea vacía entre párrafos, "## " subtítulo, **negrita**. Se muestra con elementos de React, nunca como HTML.
   - Páginas: se achican a 2800 px como las reseñas. Un PDF se convierte en imágenes en el navegador con pdf.js, sin WebAssembly (decodificadores JPEG 2000 y JBIG2 en JavaScript común), así no hace falta abrir la CSP. Las páginas en blanco se marcan para revisarlas.
   - Conversión de PDF en el panel: pdf.js se descarga recién al elegir un PDF (import dinámico); el visitante nunca lo baja. Al servidor no llega el PDF, solo las imágenes, que se verifican como cualquier otra. El admin ve las páginas convertidas antes de guardar; si una falla, se le sugiere subirla como captura.
+- `Noticia`: imagenUrl, titulo y fecha obligatorios (hoy por defecto en el formulario); texto corto (hasta 500) y link https opcionales; destacada (sí/no, por defecto no), que también se cambia desde la lista del panel. Las más nuevas primero (fecha y orden de carga). El panel marca "En el inicio" las que se muestran y avisa si hay más de 3 destacadas. La imagen se achica a 2800 px y se ve con el visor con zoom.
 - `Resena`: banda, disco, anio (de 1900 al año que viene), pais e imagenUrl, todos obligatorios. Sin campo de texto: la reseña viene en la imagen, que se achica a 2800 px para que la letra chica se lea. La banda es texto libre: si coincide con una de Bandas (mismo nombre normalizado), el sitio enlaza a su página. Las últimas cargadas van primero.
 
 ## Diseño
@@ -65,8 +68,9 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
 - Estilo con moderación y liviano: bordes finos y un poco gastados, papel gastado (ruido SVG de 1 KB), cintas (`.cinta`) y un símbolo SVG propio (simbolo-ritual.tsx). Nada de `blur` pesado.
 - Logo: public/logo-turquesa.png (barra lateral, menú del celular y login). En el encabezado del celular va el nombre en letras, porque el logo chico no se lee. Ícono de la pestaña: la calavera del subte (src/app/icon.png y favicon.ico).
 - Fondo: public/fondo-1.webp, la única imagen decorativa. Va detrás del último número, oscurecida del lado del texto, y muy tenue y fija detrás de todo el sitio solo en computadora (el celular no la baja). El panel no la lleva.
-- Barra lateral fija de cerca del 20 % (`--ancho-barra`) en computadora; en el celular, el mismo contenido en un panel que se desliza. Lleva logo, menú con íconos, Instagram (solo si el link está cargado) y un link chico "Admin".
-- Inicio: el último número de protagonista (portada a la izquierda, hasta el 60 % del ancho: si es horizontal, el texto va abajo y se ve el subte a la derecha; si es vertical, el texto va al lado) y al lado la Agenda (próximos 3, con flyers que llenan el alto del bloque; uno solo va con su forma real y los datos debajo). Últimas ediciones (4 portadas en una fila) y Sobre el zine van a todo el ancho. Abajo, bloques chicos con hasta 4 miniaturas y "Ver todas": últimas ediciones, reseñas, bandas, Arte Ilustrado, notas recientes y Sobre el zine. Con un solo elemento, imagen grande a un lado y datos al otro; con dos, ocupan todo el ancho. Un bloque sin contenido no aparece y los demás se estiran (flex-wrap) para no dejar huecos. Pie de una sola línea.
+- Barras de desplazamiento finas, oscuras y con turquesa tenue en todo el sitio (globals.css); solo aparecen si el contenido no entra.
+- Barra lateral fija de cerca del 20 % (`--ancho-barra`) en computadora; en pantallas bajas (`pantalla-baja`, hasta 56rem de alto) se achican el logo y los espacios; en el celular, el mismo contenido en un panel que se desliza. Lleva logo, menú con íconos, Instagram (solo si el link está cargado) y un link chico "Admin".
+- Inicio: el último número de protagonista (portada a la izquierda, hasta el 60 % del ancho: si es horizontal, el texto va abajo y se ve el subte a la derecha; si es vertical, el texto va al lado) y al lado la Agenda en carrusel: un flyer grande por vez con sus datos debajo, desde el más próximo; solo recitales vigentes (el del día hasta que termina el día en Argentina). Flechas en círculo oscuro con borde turquesa (vuelven al primero), deslizar el dedo (sin abrir el link; lo vertical sigue desplazando la página) y teclado; indicador "1 / 5" con botón de pausa y reproducir. Avanza solo cada 4 s; se pausa con el mouse encima, con el foco del teclado adentro, con el dedo apoyado y si la pestaña o el carrusel no se ven. Si la persona lo maneja, deja de avanzar solo (el botón lo vuelve a encender). El lector de pantalla anuncia solo los cambios de la persona. Con uno solo, sin flechas, indicador ni avance. Sin saltos de altura (todos apilados en la misma celda); los ocultos no se enfocan ni se leen, y su flyer se descarga al mostrarse. Con "reducir movimiento", sin animación y sin avance automático. Últimas ediciones (4 portadas en una fila) y Sobre el zine van a todo el ancho. Abajo, bloques chicos con hasta 4 miniaturas y "Ver todas": últimas ediciones, reseñas, bandas, Arte Ilustrado y Sobre el zine. "Notas recientes" y "Noticias destacadas" (3: primero las destacadas, de más nueva a más vieja, y se completa con las últimas) van en una fila propia: media fila cada una en computadora, con el mismo alto; en el celular, una debajo de la otra; si falta una, la otra ocupa todo el ancho. Con un solo elemento, imagen grande a un lado y datos al otro; con dos, ocupan todo el ancho. Un bloque sin contenido no aparece y los demás se estiran (flex-wrap) para no dejar huecos. Pie de una sola línea.
 - No van en el inicio: frase del día, suscripción por email, pared de afiches ni buscador general.
 - /notas: lista de todas las notas, fuera del menú (se llega desde el inicio).
 - Todo tiene que andar en celular y computadora.

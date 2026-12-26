@@ -263,3 +263,21 @@ export const esquemaNota = z
     message: "sinContenido",
     path: ["texto"],
   });
+
+export const LARGO_MAXIMO_TEXTO_NOTICIA = 500;
+
+export const esquemaNoticia = z.object({
+  titulo: z.string().trim().min(1).max(200),
+  // Viene de <input type="date">: AAAA-MM-DD.
+  fecha: z.iso.date(),
+  // Texto corto opcional. Vacío se guarda como null. Se muestra como texto
+  // de React, nunca como HTML.
+  texto: z
+    .string()
+    .transform((texto) => texto.replace(/\r\n?/g, "\n").trim())
+    .refine((texto) => texto.length <= LARGO_MAXIMO_TEXTO_NOTICIA)
+    .transform((texto) => texto || null),
+  link: esquemaLinkHttpsOpcional,
+  imagenUrl: z.url({ protocol: /^https$/ }).max(500),
+  destacada: z.boolean(),
+});

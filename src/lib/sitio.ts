@@ -21,6 +21,7 @@ export const MENU_PRINCIPAL: { href: string; texto: string; icono?: NombreIcono 
   { href: "/", texto: "Inicio", icono: "inicio" },
   { href: "/numeros", texto: "Ediciones", icono: "ediciones" },
   { href: "/agenda", texto: "Agenda", icono: "agenda" },
+  { href: "/noticias", texto: "Noticias", icono: "noticias" },
   { href: "/bandas", texto: "Bandas", icono: "bandas" },
   { href: "/resenas", texto: "Reseñas", icono: "resenas" },
   { href: "/ilustradores", texto: "Arte Ilustrado", icono: "ilustradores" },

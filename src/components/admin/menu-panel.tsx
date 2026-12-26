@@ -8,6 +8,7 @@ import { Suspense } from "react";
 const SECCIONES_PANEL = [
   { href: "/admin", texto: "Números" },
   { href: "/admin/agenda", texto: "Agenda" },
+  { href: "/admin/noticias", texto: "Noticias" },
   { href: "/admin/bandas", texto: "Bandas" },
   { href: "/admin/resenas", texto: "Reseñas" },
   { href: "/admin/ilustradores", texto: "Ilustradores" },

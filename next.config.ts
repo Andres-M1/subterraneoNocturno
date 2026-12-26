@@ -43,12 +43,13 @@ const nextConfig: NextConfig = {
       "/resenas/**",
       "/ilustradores/**",
       "/notas/**",
+      "/noticias/**",
     ].map((pathname) => ({
       protocol: "https" as const,
       hostname: "*.public.blob.vercel-storage.com",
       pathname,
     })),
-    // 75 es la de siempre; 90 la usan las reseñas y notas ampliadas, para la letra chica.
+    // 75 es la de siempre; 90 la usan las reseñas, notas y noticias ampliadas, para la letra chica.
     qualities: [75, 90],
   },
   turbopack: {

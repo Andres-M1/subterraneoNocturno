@@ -34,7 +34,34 @@
 /* Controles nativos (fecha, archivos, barras de scroll) en modo oscuro. */
 html {
   color-scheme: dark;
+  /* Barras de desplazamiento finas y oscuras, con turquesa tenue. Se hereda:
+     vale para la página y para todo lo que se desplaza adentro (barra lateral,
+     menú del celular). Solo aparecen si el contenido no entra. */
+  scrollbar-width: thin;
+  scrollbar-color: rgb(31 199 182 / 0.35) var(--color-fondo);
 }
+
+/* Lo mismo para Safari, que todavía no conoce scrollbar-color. Chrome y
+   Firefox usan las dos líneas de arriba e ignoran esto. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-fondo);
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(31 199 182 / 0.35);
+  border: 2px solid var(--color-fondo);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(31 199 182 / 0.6);
+}
+
+/* Pantallas bajas (por ejemplo, una notebook de 768 px de alto): la barra
+   lateral achica el logo y los espacios para que entre el menú. */
+@custom-variant pantalla-baja (@media (max-height: 56rem));
 
 /* Foco visible en todo el sitio, también en el panel. */
 :focus-visible {

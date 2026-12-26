@@ -5,12 +5,14 @@ import { estiloEtiqueta } from "@/components/publico/estilos";
 import { MiniaturasInicio } from "@/components/publico/miniatura-inicio";
 import { FilaNota } from "@/components/publico/notas-relacionadas";
 import { NumeroDestacado } from "@/components/publico/numero-destacado";
+import { FilaNoticia } from "@/components/publico/tarjeta-noticia";
 import { SeparadorMetal } from "@/components/publico/separador-metal";
 import { TextoProvisorio } from "@/components/publico/texto-provisorio";
 import { obtenerBandasRecientes } from "@/lib/bandas";
 import { mesYAnio } from "@/lib/fechas";
 import { obtenerIlustradoresRecientes } from "@/lib/ilustradores";
 import { duenioDeNota, obtenerNotasRecientes } from "@/lib/notas";
+import { elegirNoticiasInicio, obtenerNoticias } from "@/lib/noticias";
 import { obtenerNumerosPublicos } from "@/lib/numeros";
 import { obtenerResenas } from "@/lib/resenas";
 import { NOMBRE_SITIO } from "@/lib/sitio";
@@ -27,18 +29,24 @@ const ANCHO_PROTAGONISTA = "flex-[2_1_34rem]";
 const ANCHO_AGENDA = "flex-[1_1_19rem]";
 const ANCHO_BLOQUE = "flex-[1_1_19rem]";
 const ANCHO_COMPLETO = "basis-full";
+// Notas recientes y Noticias destacadas: media fila cada una en computadora,
+// con el mismo alto; en el celular, una debajo de la otra. Si falta una, la
+// otra ocupa todo el ancho.
+const ANCHO_MITAD = "lg:flex-1 lg:basis-0";
 
 export default async function PaginaInicio() {
-  const [numeros, resenas, bandas, ilustradores, notas] = await Promise.all([
+  const [numeros, resenas, bandas, ilustradores, notas, noticias] = await Promise.all([
     obtenerNumerosPublicos(),
     obtenerResenas(),
     obtenerBandasRecientes(CANTIDAD_MINIATURAS),
     obtenerIlustradoresRecientes(CANTIDAD_MINIATURAS),
     obtenerNotasRecientes(CANTIDAD_NOTAS),
+    obtenerNoticias(),
   ]);
   const [ultimoNumero, ...anteriores] = numeros;
   const ultimasEdiciones = anteriores.slice(0, CANTIDAD_MINIATURAS);
   const ultimasResenas = resenas.slice(0, CANTIDAD_MINIATURAS);
+  const noticiasInicio = elegirNoticiasInicio(noticias);
 
   return (
     <div className="flex flex-col gap-6">
@@ -145,20 +153,40 @@ export default async function PaginaInicio() {
           </BloqueInicio>
         )}
 
-        {notas.length > 0 && (
-          <BloqueInicio
-            titulo="Notas recientes"
-            enlace={{ href: "/notas", texto: "Ver todas" }}
-            className={ANCHO_BLOQUE}
-          >
-            <ul className="flex flex-col gap-3">
-              {notas.map((nota) => (
-                <li key={nota.id}>
-                  <FilaNota nota={nota} duenio={duenioDeNota(nota)} />
-                </li>
-              ))}
-            </ul>
-          </BloqueInicio>
+        {(notas.length > 0 || noticiasInicio.length > 0) && (
+          <div className={`flex min-w-0 flex-col gap-6 lg:flex-row ${ANCHO_COMPLETO}`}>
+            {notas.length > 0 && (
+              <BloqueInicio
+                titulo="Notas recientes"
+                enlace={{ href: "/notas", texto: "Ver todas" }}
+                className={ANCHO_MITAD}
+              >
+                <ul className="flex flex-col gap-3">
+                  {notas.map((nota) => (
+                    <li key={nota.id}>
+                      <FilaNota nota={nota} duenio={duenioDeNota(nota)} />
+                    </li>
+                  ))}
+                </ul>
+              </BloqueInicio>
+            )}
+
+            {noticiasInicio.length > 0 && (
+              <BloqueInicio
+                titulo="Noticias destacadas"
+                enlace={{ href: "/noticias", texto: "Ver todas" }}
+                className={ANCHO_MITAD}
+              >
+                <ul className="flex flex-col gap-3">
+                  {noticiasInicio.map((noticia) => (
+                    <li key={noticia.id}>
+                      <FilaNoticia noticia={noticia} />
+                    </li>
+                  ))}
+                </ul>
+              </BloqueInicio>
+            )}
+          </div>
         )}
 
         <BloqueInicio
