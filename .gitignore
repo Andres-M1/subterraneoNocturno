@@ -45,3 +45,6 @@ next-env.d.ts
 
 # archivos de pdf.js copiados al instalar (scripts/copiar-pdfjs.mjs)
 /public/pdfjs/
+
+# configuración personal de Claude Code
+/.claude/settings.json
