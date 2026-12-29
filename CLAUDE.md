@@ -27,7 +27,7 @@ El panel lo usa una persona sin conocimientos técnicos: textos simples y sin pa
 src/
   app/
     (publico)/            # Sitio: inicio, numeros, agenda, noticias, bandas, resenas, ilustradores, notas, sobre, contacto
-    admin/(panel)/        # Panel: números, agenda, noticias, bandas, reseñas, ilustradores, notas (cada página verifica la sesión)
+    admin/(panel)/        # Panel: mensajes, números, agenda, noticias, bandas, reseñas, ilustradores, notas (cada página verifica la sesión)
     admin/login/          # Login
     api/subida/           # Permiso para subir una imagen a Blob
   components/publico/, components/admin/
@@ -40,6 +40,8 @@ src/
     archivos.ts, imagen-navegador.ts, blob.ts  # Reglas, achicado y verificación de imágenes
     texto-nota.ts         # Formato del texto de las notas (sin HTML)
     noticias.ts           # Noticias y elegirNoticiasInicio (las 3 del inicio; la usa también el panel)
+    mensajes.ts           # Guardado de los mensajes de Contacto (separado, para sumar después el aviso por mail)
+    limite-login.ts       # Límite de intentos: login (clave = ip) y Contacto (clave = "contacto:<ip>")
     pdf-navegador.ts      # PDF → imágenes en el navegador del panel (pdf.js, carga diferida)
     db.ts, auth.ts
   proxy.ts                # Primera barrera para /admin
@@ -58,6 +60,7 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
   - Páginas: se achican a 2800 px como las reseñas. Un PDF se convierte en imágenes en el navegador con pdf.js, sin WebAssembly (decodificadores JPEG 2000 y JBIG2 en JavaScript común), así no hace falta abrir la CSP. Las páginas en blanco se marcan para revisarlas.
   - Conversión de PDF en el panel: pdf.js se descarga recién al elegir un PDF (import dinámico); el visitante nunca lo baja. Al servidor no llega el PDF, solo las imágenes, que se verifican como cualquier otra. El admin ve las páginas convertidas antes de guardar; si una falla, se le sugiere subirla como captura.
 - `Noticia`: imagenUrl, titulo y fecha obligatorios (hoy por defecto en el formulario); texto corto (hasta 500) y link https opcionales; destacada (sí/no, por defecto no), que también se cambia desde la lista del panel. Las más nuevas primero (fecha y orden de carga). El panel marca "En el inicio" las que se muestran y avisa si hay más de 3 destacadas. La imagen se achica a 2800 px y se ve con el visor con zoom.
+- `Mensaje` (formulario de Contacto): nombre, apellido, pais, email y texto (hasta 2000, con saltos de línea), todos obligatorios; leido (por defecto no). Spam: campo trampa `sitio_web` (si viene completo, se responde "enviado" sin guardar) y 5 mensajes por hora por visitante, en la tabla IntentoLogin con otra clave (no se cruza con el login). En el panel: los más nuevos primero, los no leídos resaltados y contados en el menú; queda leído al abrirlo en pantalla (no al armar la página, por la precarga de links). Se muestra siempre como texto. Pendiente: aviso por mail.
 - `Resena`: banda, disco, anio (de 1900 al año que viene), pais e imagenUrl, todos obligatorios. Sin campo de texto: la reseña viene en la imagen, que se achica a 2800 px para que la letra chica se lea. La banda es texto libre: si coincide con una de Bandas (mismo nombre normalizado), el sitio enlaza a su página. Las últimas cargadas van primero.
 
 ## Diseño

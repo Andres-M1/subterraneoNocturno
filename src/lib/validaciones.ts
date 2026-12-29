@@ -281,3 +281,41 @@ export const esquemaNoticia = z.object({
   imagenUrl: z.url({ protocol: /^https$/ }).max(500),
   destacada: z.boolean(),
 });
+
+// Formulario de Contacto. Todo se muestra como texto de React, nunca como HTML.
+export const LARGO_MAXIMO_MENSAJE = 2000;
+export const LARGO_MAXIMO_NOMBRE_CONTACTO = 80;
+export const LARGO_MAXIMO_PAIS_CONTACTO = 60;
+export const LARGO_MAXIMO_EMAIL = 254;
+
+// Caracteres invisibles que cambian la dirección del texto: sirven para
+// disfrazar lo que se ve en el panel.
+const CARACTERES_DE_DIRECCION = /[\u202A-\u202E\u2066-\u2069]/u;
+// Cualquier carácter de control, incluidos los saltos de línea.
+const CARACTERES_DE_CONTROL = /\p{Cc}/u;
+// Los de control salvo salto de línea y tabulación (para el mensaje).
+const CONTROL_SALVO_SALTOS = /[^\P{Cc}\n\t]/u;
+
+function textoDeUnaLinea(largoMaximo: number) {
+  return z
+    .string()
+    .trim()
+    .min(1)
+    .max(largoMaximo)
+    .refine((texto) => !CARACTERES_DE_CONTROL.test(texto) && !CARACTERES_DE_DIRECCION.test(texto));
+}
+
+export const esquemaMensaje = z.object({
+  nombre: textoDeUnaLinea(LARGO_MAXIMO_NOMBRE_CONTACTO),
+  apellido: textoDeUnaLinea(LARGO_MAXIMO_NOMBRE_CONTACTO),
+  pais: textoDeUnaLinea(LARGO_MAXIMO_PAIS_CONTACTO),
+  email: z.string().trim().max(LARGO_MAXIMO_EMAIL).pipe(z.email()),
+  // Se permiten párrafos: los saltos de línea de Windows se pasan a "\n".
+  texto: z
+    .string()
+    .transform((texto) => texto.replace(/\r\n?/g, "\n").trim())
+    .refine((texto) => texto.length >= 1 && texto.length <= LARGO_MAXIMO_MENSAJE)
+    .refine((texto) => !CONTROL_SALVO_SALTOS.test(texto) && !CARACTERES_DE_DIRECCION.test(texto)),
+});
+
+export type DatosMensaje = z.infer<typeof esquemaMensaje>;

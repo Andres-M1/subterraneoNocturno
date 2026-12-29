@@ -27,6 +27,21 @@ export function anioDePublicacion(fecha: Date) {
 
 const ZONA_ARGENTINA = "America/Argentina/Buenos_Aires";
 
+const formatoFechaYHora = new Intl.DateTimeFormat("es-AR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: ZONA_ARGENTINA,
+});
+
+// Momento exacto (por ejemplo, cuándo llegó un mensaje), en la hora de Argentina.
+export function fechaYHoraArgentina(fecha: Date) {
+  return formatoFechaYHora.format(fecha);
+}
+
 // Fecha de hoy en Argentina como "AAAA-MM-DD" ("en-CA" da ese formato).
 export function hoyEnArgentina(ahora = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {

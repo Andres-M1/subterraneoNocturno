@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { salir } from "@/app/admin/acciones";
 import { IconoMenu } from "@/components/publico/iconos-menu";
 import { Logo } from "@/components/publico/logo";
@@ -42,7 +42,14 @@ function OpcionesAbajo({ alElegir }: { alElegir?: () => void }) {
   );
 }
 
-export function BarraLateralPanel() {
+type PropsBarra = {
+  // Mensajes sin leer, armado en el servidor (layout del panel).
+  contadorMensajes?: ReactNode;
+  // Lo mismo, para el botón "Menú" del celular (con otro texto oculto).
+  contadorBotonMenu?: ReactNode;
+};
+
+export function BarraLateralPanel({ contadorMensajes }: PropsBarra) {
   return (
     <aside className="fixed inset-y-0 left-0 hidden w-(--ancho-barra) flex-col overflow-y-auto overflow-x-hidden border-r border-linea bg-linear-to-b from-superficie/90 to-fondo/80 shadow-[8px_0_30px_-20px_rgb(0_0_0/1)] lg:flex">
       <div className="flex flex-col items-center gap-4 px-5 pt-8 pb-5 text-center pantalla-baja:gap-3 pantalla-baja:pt-4 pantalla-baja:pb-3">
@@ -55,7 +62,7 @@ export function BarraLateralPanel() {
         <SeparadorMetal />
       </div>
       <nav aria-label="Secciones del panel" className="px-3 py-6 pantalla-baja:py-3">
-        <MenuPanel />
+        <MenuPanel contadorMensajes={contadorMensajes} />
       </nav>
       <div className="mt-auto">
         <OpcionesAbajo />
@@ -65,7 +72,7 @@ export function BarraLateralPanel() {
 }
 
 // Solo en celular y tablet: barra de arriba con el nombre y el botón "Menú".
-export function BarraSuperiorPanel() {
+export function BarraSuperiorPanel({ contadorMensajes, contadorBotonMenu }: PropsBarra) {
   const refPanel = useRef<HTMLDialogElement>(null);
   const abrir = () => refPanel.current?.showModal();
   const cerrar = () => refPanel.current?.close();
@@ -86,6 +93,7 @@ export function BarraSuperiorPanel() {
           <path d="M4 7h16M4 12h16M4 17h10" />
         </svg>
         Menú
+        {contadorBotonMenu}
       </button>
       <dialog
         ref={refPanel}
@@ -116,7 +124,7 @@ export function BarraSuperiorPanel() {
             </button>
           </div>
           <nav aria-label="Secciones del panel" className="px-3">
-            <MenuPanel alElegir={cerrar} />
+            <MenuPanel alElegir={cerrar} contadorMensajes={contadorMensajes} />
           </nav>
           <div className="mt-auto">
             <OpcionesAbajo alElegir={cerrar} />

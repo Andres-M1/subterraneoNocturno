@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { IconoMenu, type NombreIcono } from "@/components/publico/iconos-menu";
+
+// Al lado de esta sección va el número de mensajes sin leer.
+const RUTA_MENSAJES = "/admin/mensajes";
 
 // Secciones del panel. Para sumar una, agregá una línea acá.
 export const SECCIONES_PANEL: { href: string; texto: string; icono: NombreIcono }[] = [
   { href: "/admin", texto: "Inicio", icono: "inicio" },
+  { href: RUTA_MENSAJES, texto: "Mensajes", icono: "contacto" },
   { href: "/admin/numeros", texto: "Números", icono: "ediciones" },
   { href: "/admin/agenda", texto: "Agenda", icono: "agenda" },
   { href: "/admin/noticias", texto: "Noticias", icono: "noticias" },
@@ -27,9 +31,11 @@ function esSeccionActiva(rutaActual: string, href: string) {
 type Props = {
   // El menú del celular lo usa para cerrarse al elegir una opción.
   alElegir?: () => void;
+  // Número de mensajes sin leer (lo arma el servidor en el layout).
+  contadorMensajes?: ReactNode;
 };
 
-function ListaSecciones({ rutaActual, alElegir }: Props & { rutaActual: string | null }) {
+function ListaSecciones({ rutaActual, alElegir, contadorMensajes }: Props & { rutaActual: string | null }) {
   return (
     <ul className="flex flex-col gap-1">
       {SECCIONES_PANEL.map((seccion) => {
@@ -48,6 +54,7 @@ function ListaSecciones({ rutaActual, alElegir }: Props & { rutaActual: string |
             >
               <IconoMenu nombre={seccion.icono} />
               {seccion.texto}
+              {seccion.href === RUTA_MENSAJES && contadorMensajes && <span className="ml-auto">{contadorMensajes}</span>}
             </Link>
           </li>
         );
@@ -56,14 +63,14 @@ function ListaSecciones({ rutaActual, alElegir }: Props & { rutaActual: string |
   );
 }
 
-function SeccionesConRutaActual({ alElegir }: Props) {
-  return <ListaSecciones rutaActual={usePathname()} alElegir={alElegir} />;
+function SeccionesConRutaActual(props: Props) {
+  return <ListaSecciones rutaActual={usePathname()} {...props} />;
 }
 
-export function MenuPanel({ alElegir }: Props) {
+export function MenuPanel(props: Props) {
   return (
-    <Suspense fallback={<ListaSecciones rutaActual={null} alElegir={alElegir} />}>
-      <SeccionesConRutaActual alElegir={alElegir} />
+    <Suspense fallback={<ListaSecciones rutaActual={null} {...props} />}>
+      <SeccionesConRutaActual {...props} />
     </Suspense>
   );
 }

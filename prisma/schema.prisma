@@ -134,3 +134,17 @@ model Noticia {
 
   @@index([fecha])
 }
+
+// Mensaje del formulario de Contacto. Se muestra siempre como texto.
+model Mensaje {
+  id       String   @id @default(uuid())
+  nombre   String
+  apellido String
+  pais     String
+  email    String
+  texto    String
+  leido    Boolean  @default(false)
+  creadoEn DateTime @default(now())
+
+  @@index([creadoEn])
+}

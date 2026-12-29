@@ -64,6 +64,7 @@ export function FilaLista({
   children,
   acciones,
   borrar,
+  resaltada = false,
 }: {
   miniatura: ReactNode;
   titulo: ReactNode;
@@ -71,9 +72,15 @@ export function FilaLista({
   children?: ReactNode;
   acciones: ReactNode;
   borrar: ReactNode;
+  // Con borde turquesa a la izquierda (por ejemplo, un mensaje sin leer).
+  resaltada?: boolean;
 }) {
   return (
-    <li className={`${estiloTarjeta} flex flex-col gap-4 p-4 sm:flex-row sm:items-center`}>
+    <li
+      className={`${estiloTarjeta} flex flex-col gap-4 p-4 sm:flex-row sm:items-center ${
+        resaltada ? "border-l-4 border-acento/60 border-l-acento" : ""
+      }`}
+    >
       <div className="flex min-w-0 flex-1 gap-4">
         <div className="shrink-0">{miniatura}</div>
         <div className="flex min-w-0 flex-col justify-center gap-1">

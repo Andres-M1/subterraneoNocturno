@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { estiloBotonPrincipal, estiloBotonSecundario } from "@/components/publico/estilos";
 import { FlechaAcento } from "@/components/publico/flecha-acento";
+import { FormularioContacto } from "@/components/publico/formulario-contacto";
 import { IconoInstagram } from "@/components/publico/icono-instagram";
 import { TituloSeccion } from "@/components/publico/titulo-seccion";
 import { LINKS_EXTERNOS } from "@/lib/sitio";
@@ -15,7 +16,14 @@ export default function PaginaContacto() {
   return (
     <div className="flex flex-col gap-8">
       <TituloSeccion titulo="Contacto" nivel="h1" />
-      {hayLinks ? (
+      <p className="max-w-2xl leading-relaxed text-texto">
+        ¿Tenés una banda, dibujás o leés el fanzine? Escribinos: para salir en un próximo número,
+        mandarnos tu material, proponernos algo o simplemente saludar. Leemos todo.
+      </p>
+      <div className="max-w-3xl">
+        <FormularioContacto />
+      </div>
+      {hayLinks && (
         <div className="flex flex-wrap gap-4">
           {instagram && (
             <a
@@ -40,8 +48,6 @@ export default function PaginaContacto() {
             </a>
           )}
         </div>
-      ) : (
-        <p className="leading-relaxed text-apagado">Pronto vas a encontrar acá cómo contactarnos.</p>
       )}
     </div>
   );

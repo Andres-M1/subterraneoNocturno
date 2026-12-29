@@ -26,19 +26,27 @@ export async function obtenerIp() {
 
 // Cuenta el intento antes de revisar la contraseña, para que varios pedidos
 // simultáneos no puedan saltear el límite.
-export async function registrarIntento(ip: string) {
+// También lo usa Contacto, con otra clave ("contacto:<ip>") y otros valores.
+// Cada fila guarda su propio vencimiento, así que las dos ventanas no se
+// mezclan, y como las claves son distintas, una nunca bloquea a la otra.
+export async function registrarIntento(
+  clave: string,
+  maximoIntentos = MAXIMO_INTENTOS,
+  ventanaMilisegundos = VENTANA_MILISEGUNDOS,
+) {
   const ahora = new Date();
+  // Solo borra las filas ya vencidas, sean del login o de Contacto.
   await db.intentoLogin.deleteMany({ where: { venceEn: { lte: ahora } } });
   const { cantidad } = await db.intentoLogin.upsert({
-    where: { ip },
+    where: { ip: clave },
     create: {
-      ip,
+      ip: clave,
       cantidad: 1,
-      venceEn: new Date(ahora.getTime() + VENTANA_MILISEGUNDOS),
+      venceEn: new Date(ahora.getTime() + ventanaMilisegundos),
     },
     update: { cantidad: { increment: 1 } },
   });
-  return cantidad <= MAXIMO_INTENTOS;
+  return cantidad <= maximoIntentos;
 }
 
 export async function borrarIntentos(ip: string) {
