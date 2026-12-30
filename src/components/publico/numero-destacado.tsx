@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { fechaLarga } from "@/lib/fechas";
+import { TUNEL_POR_TEMA } from "@/lib/imagenes-tema";
 import type { NumeroPublico } from "@/lib/numeros";
+import { obtenerTema } from "@/lib/tema";
 import {
   estiloBotonPrincipal,
   estiloBotonSecundario,
@@ -9,11 +11,12 @@ import {
   estiloChipAcento,
   estiloEtiqueta,
 } from "./estilos";
-import fondoTunel from "../../../public/fondo-1.webp";
 import { FlechaAcento } from "./flecha-acento";
 
 // Protagonista del inicio: el último número, bien grande.
-export function NumeroDestacado({ numero, className = "" }: { numero: NumeroPublico; className?: string }) {
+export async function NumeroDestacado({ numero, className = "" }: { numero: NumeroPublico; className?: string }) {
+  const tema = await obtenerTema();
+
   return (
     <section
       aria-labelledby="titulo-destacado"
@@ -23,7 +26,7 @@ export function NumeroDestacado({ numero, className = "" }: { numero: NumeroPubl
           texto. Más ancho, queda con luz arriba a la derecha, al lado de la
           portada, y se oscurece abajo, donde va el texto. */}
       <Image
-        src={fondoTunel}
+        src={TUNEL_POR_TEMA[tema]}
         alt=""
         fill
         sizes="(min-width: 1024px) 70vw, 100vw"

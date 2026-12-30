@@ -1,4 +1,4 @@
-// Separador decorativo: línea que se desvanece y un emblema angular turquesa.
+// Separador decorativo: línea que se desvanece y un emblema angular en el color de acento.
 // "centro" lo pone en el medio; "izquierda", al principio (bajo los títulos).
 export function SeparadorMetal({ posicion = "centro" }: { posicion?: "centro" | "izquierda" }) {
   const emblema = (

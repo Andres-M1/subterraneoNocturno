@@ -46,7 +46,7 @@ async function ListaMensajes() {
             titulo={
               <span className="flex flex-wrap items-center gap-2">
                 {!mensaje.leido && (
-                  <span className="rounded-sm bg-acento px-2 text-xs font-bold uppercase tracking-wider text-fondo">
+                  <span className="rounded-sm bg-acento px-2 text-xs font-bold uppercase tracking-wider text-sobre-acento">
                     Nuevo
                   </span>
                 )}
@@ -86,7 +86,7 @@ export default function PaginaMensajesAdmin() {
   return (
     <main className="flex flex-col gap-8">
       <EncabezadoPanel titulo="Mensajes">
-        Los que llegan desde la página Contacto. Los nuevos aparecen primero y con borde turquesa.
+        Los que llegan desde la página Contacto. Los nuevos aparecen primero y con el borde resaltado.
       </EncabezadoPanel>
       <Suspense>
         <ListaMensajes />

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, JetBrains_Mono } from "next/font/google";
+import { ProveedorTema } from "@/components/publico/tema-actual";
+import { obtenerTema } from "@/lib/tema";
 import "./globals.css";
 
 // next/font descarga las fuentes al compilar y las sirve desde nuestro
@@ -20,11 +22,14 @@ export const metadata: Metadata = {
   description: "Fanzines sobre bandas de rock",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // El tema ya viene puesto en el HTML: no se ve el otro color al cargar.
+  const tema = await obtenerTema();
+
   return (
-    <html lang="es" className={`${anton.variable} ${jetbrainsMono.variable}`}>
+    <html lang="es" data-tema={tema} className={`${anton.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen bg-fondo font-sans text-texto antialiased">
-        {children}
+        <ProveedorTema tema={tema}>{children}</ProveedorTema>
       </body>
     </html>
   );

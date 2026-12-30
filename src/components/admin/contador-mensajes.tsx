@@ -28,7 +28,7 @@ export async function ContadorMensajes({ textoOculto = " sin leer", className = 
 
   return (
     <span
-      className={`inline-flex min-w-6 items-center justify-center rounded-full bg-acento px-1.5 text-xs font-bold tracking-normal text-fondo ${className}`}
+      className={`inline-flex min-w-6 items-center justify-center rounded-full bg-acento px-1.5 text-xs font-bold tracking-normal text-sobre-acento ${className}`}
     >
       {cantidad}
       <span className="sr-only">{textoOculto}</span>

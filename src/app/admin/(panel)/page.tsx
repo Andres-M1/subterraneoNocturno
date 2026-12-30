@@ -31,7 +31,7 @@ async function Accesos() {
               <IconoMenu nombre={acceso.icono} className="h-9 w-9" />
               <span
                 aria-hidden="true"
-                className="absolute -right-2 -bottom-2 flex h-7 w-7 items-center justify-center rounded-full bg-acento text-fondo"
+                className="absolute -right-2 -bottom-2 flex h-7 w-7 items-center justify-center rounded-full bg-acento text-sobre-acento"
               >
                 <IconoMenu nombre="agregar" className="h-4 w-4" />
               </span>

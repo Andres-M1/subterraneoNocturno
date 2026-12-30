@@ -72,7 +72,7 @@ export function FilaLista({
   children?: ReactNode;
   acciones: ReactNode;
   borrar: ReactNode;
-  // Con borde turquesa a la izquierda (por ejemplo, un mensaje sin leer).
+  // Con borde de acento a la izquierda (por ejemplo, un mensaje sin leer).
   resaltada?: boolean;
 }) {
   return (
@@ -111,7 +111,7 @@ export function ListaVacia({ texto, href, textoBoton }: { texto: string; href: s
   );
 }
 
-// Mensaje de error del formulario, en un recuadro rojo justo arriba de "Guardar".
+// Mensaje de error del formulario, en un recuadro justo arriba de "Guardar".
 // Siempre está en la página (vacío si no hay error) para que el lector de
 // pantalla lo anuncie apenas aparece.
 export function MensajeError({ children }: { children?: ReactNode }) {

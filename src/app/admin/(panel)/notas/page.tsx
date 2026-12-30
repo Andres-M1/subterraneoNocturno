@@ -93,7 +93,7 @@ async function PanelNotas() {
               {duenio ? (
                 <p>{duenio}</p>
               ) : (
-                <p className="font-semibold text-amber-300">
+                <p className="font-semibold text-aviso-fuerte">
                   Sin dueño: editala para asignarle un ilustrador o una banda.
                 </p>
               )}

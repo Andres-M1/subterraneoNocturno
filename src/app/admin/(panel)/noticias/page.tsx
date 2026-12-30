@@ -79,7 +79,7 @@ async function PanelNoticias() {
                 </span>
               )}
               {idsEnInicio.has(noticia.id) && (
-                <span className="rounded-sm bg-acento px-2 text-xs font-bold uppercase tracking-wider text-fondo">
+                <span className="rounded-sm bg-acento px-2 text-xs font-bold uppercase tracking-wider text-sobre-acento">
                   En el inicio
                 </span>
               )}

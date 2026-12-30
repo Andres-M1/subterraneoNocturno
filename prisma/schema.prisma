@@ -148,3 +148,10 @@ model Mensaje {
 
   @@index([creadoEn])
 }
+
+// Tema de color del sitio, elegido desde el panel (Apariencia). Una sola fila:
+// la migración agrega un CHECK (id = 1). Sin fila, se usa Turquesa (ver src/lib/tema.ts).
+model Apariencia {
+  id   Int    @id @default(1)
+  tema String
+}

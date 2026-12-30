@@ -1,28 +1,86 @@
 /* Incluye Preflight, el normalize de Tailwind: no hace falta otro. */
 @import "tailwindcss";
 
-/* Colores, tipografías y sombras del sitio: se cambian solo acá. */
-@theme {
-  --color-fondo: #050b0a; /* negro verdoso */
-  --color-superficie: #0b1614; /* tarjetas */
-  --color-superficie-alta: #112220; /* campos y elementos sobre una tarjeta */
-  --color-texto: #dcebe6; /* claro (16:1 sobre el fondo) */
-  --color-apagado: #93aca5; /* texto secundario y chico (8:1 sobre el fondo, 6,8:1 sobre campos) */
-  --color-linea: #182925; /* líneas finas */
-  --color-linea-fuerte: #2c4842; /* bordes de botones y campos */
-  /* Turquesa para acentos, botones y brillos (9,4:1 sobre el fondo). */
-  --color-acento: #1fc7b6;
-  /* Turquesa más claro para texto chico (12:1). */
-  --color-acento-texto: #4fe0cf;
+/* Colores de cada tema: se cambian solo acá. El servidor pone data-tema en
+   <html> según lo elegido en el panel (Apariencia). También se puede poner en
+   un elemento suelto: lo que está adentro usa ese tema (muestras del panel). */
+:root,
+[data-tema="turquesa"] {
+  --tema-fondo: #050b0a; /* negro verdoso */
+  --tema-superficie: #0b1614; /* tarjetas */
+  --tema-superficie-alta: #112220; /* campos y elementos sobre una tarjeta */
+  --tema-texto: #dcebe6; /* claro (16:1 sobre el fondo) */
+  --tema-apagado: #93aca5; /* texto secundario y chico (8:1 sobre el fondo, 6,8:1 sobre campos) */
+  --tema-linea: #182925; /* líneas finas */
+  --tema-linea-fuerte: #2c4842; /* bordes de botones y campos */
+  --tema-acento: #1fc7b6; /* acentos, botones y brillos (9,4:1 sobre el fondo) */
+  --tema-acento-hover: #1fc7b6; /* botón principal con el mouse encima */
+  --tema-brillo-hover: 110%; /* además, ese botón se aclara */
+  --tema-acento-texto: #4fe0cf; /* más claro, para texto chico (12:1) */
+  --tema-acento-letra: #1fc7b6; /* letras grandes de las listas A-Z */
+  --tema-sobre-acento: #050b0a; /* texto sobre el acento (9:1) */
   /* Rojo solo para errores y botones de borrar (más de 5:1 en fondo, tarjetas y campos). */
-  --color-peligro: #f2645a;
+  --tema-peligro: #f2645a;
+  /* Avisos que no son errores: ámbar. */
+  --tema-aviso: oklch(82.8% 0.189 84.429);
+  --tema-aviso-fuerte: oklch(87.9% 0.169 91.605);
+  --tema-aviso-texto: oklch(92.4% 0.12 95.746);
+}
+[data-tema="rojo"] {
+  --tema-fondo: #0c0a0a; /* negro neutro */
+  --tema-superficie: #161111;
+  --tema-superficie-alta: #221a19;
+  --tema-texto: #f1ebe2; /* hueso (16,7:1 sobre el fondo) */
+  --tema-apagado: #b3a69d; /* 8,3:1 sobre el fondo, 7,2:1 sobre campos */
+  --tema-linea: #2b1f1e;
+  --tema-linea-fuerte: #5a3a36;
+  --tema-acento: #e3231b;
+  --tema-acento-hover: #c41d16; /* se oscurece: aclarado, el texto blanco no se leería bien */
+  --tema-brillo-hover: 100%;
+  --tema-acento-texto: #ff7a6e; /* 7,8:1 sobre el fondo, 6,7:1 sobre campos */
+  --tema-acento-letra: #ff7a6e; /* el acento no llega a 4,5:1 como texto */
+  --tema-sobre-acento: #ffffff; /* 4,6:1 */
+  /* Ámbar para errores y botones de borrar: el rojo ya es de los botones comunes. */
+  --tema-peligro: #ffb224;
+  /* Avisos en hueso, para que no se confundan con los errores. */
+  --tema-aviso: #cfc3b4;
+  --tema-aviso-fuerte: #e6dccd;
+  --tema-aviso-texto: #e6dccd;
+}
 
+/* "inline": cada clase usa la variable del tema más cercano. */
+@theme inline {
+  --color-fondo: var(--tema-fondo);
+  --color-superficie: var(--tema-superficie);
+  --color-superficie-alta: var(--tema-superficie-alta);
+  --color-texto: var(--tema-texto);
+  --color-apagado: var(--tema-apagado);
+  --color-linea: var(--tema-linea);
+  --color-linea-fuerte: var(--tema-linea-fuerte);
+  --color-acento: var(--tema-acento);
+  --color-acento-hover: var(--tema-acento-hover);
+  --color-acento-texto: var(--tema-acento-texto);
+  --color-acento-letra: var(--tema-acento-letra);
+  --color-sobre-acento: var(--tema-sobre-acento);
+  --color-peligro: var(--tema-peligro);
+  --color-aviso: var(--tema-aviso);
+  --color-aviso-fuerte: var(--tema-aviso-fuerte);
+  --color-aviso-texto: var(--tema-aviso-texto);
+
+  --shadow-tarjeta-activa: 0 1px 0 rgb(255 255 255 / 0.04) inset,
+    0 18px 32px -14px rgb(0 0 0 / 0.95), 0 0 0 1px color-mix(in srgb, var(--tema-acento) 40%, transparent);
+  /* Brillo debajo del botón principal y alrededor de las flechas del carrusel. */
+  --shadow-boton: 0 8px 20px -10px color-mix(in srgb, var(--tema-acento) 55%, transparent);
+  --shadow-flecha-activa: 0 0 0 1px rgb(0 0 0 / 0.45),
+    0 0 12px color-mix(in srgb, var(--tema-acento) 45%, transparent);
+}
+
+/* Tipografías y sombras, iguales en los dos temas. */
+@theme {
   --font-titulo: var(--fuente-anton), Impact, "Arial Narrow", sans-serif;
   --font-texto: var(--fuente-jetbrains), ui-monospace, monospace;
 
   --shadow-tarjeta: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 24px -12px rgb(0 0 0 / 0.9);
-  --shadow-tarjeta-activa: 0 1px 0 rgb(255 255 255 / 0.04) inset,
-    0 18px 32px -14px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(31 199 182 / 0.4);
 }
 
 /* Ancho de la barra lateral fija en computadora: cerca del 20 % de la
@@ -34,11 +92,11 @@
 /* Controles nativos (fecha, archivos, barras de scroll) en modo oscuro. */
 html {
   color-scheme: dark;
-  /* Barras de desplazamiento finas y oscuras, con turquesa tenue. Se hereda:
+  /* Barras de desplazamiento finas y oscuras, con el acento tenue. Se hereda:
      vale para la página y para todo lo que se desplaza adentro (barra lateral,
      menú del celular). Solo aparecen si el contenido no entra. */
   scrollbar-width: thin;
-  scrollbar-color: rgb(31 199 182 / 0.35) var(--color-fondo);
+  scrollbar-color: color-mix(in srgb, var(--tema-acento) 35%, transparent) var(--tema-fondo);
 }
 
 /* Lo mismo para Safari, que todavía no conoce scrollbar-color. Chrome y
@@ -48,15 +106,15 @@ html {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--color-fondo);
+  background: var(--tema-fondo);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgb(31 199 182 / 0.35);
-  border: 2px solid var(--color-fondo);
+  background: color-mix(in srgb, var(--tema-acento) 35%, transparent);
+  border: 2px solid var(--tema-fondo);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(31 199 182 / 0.6);
+  background: color-mix(in srgb, var(--tema-acento) 60%, transparent);
 }
 
 /* Pantallas bajas (por ejemplo, una notebook de 768 px de alto): la barra
@@ -65,12 +123,12 @@ html {
 
 /* Foco visible en todo el sitio, también en el panel. */
 :focus-visible {
-  outline: 2px solid var(--color-acento-texto);
+  outline: 2px solid var(--tema-acento-texto);
   outline-offset: 2px;
 }
 
 /* Fondo de la parte pública: textura de papel gastado suave, viñeta oscura
-   en los bordes y un leve resplandor turquesa arriba. Queda fijo detrás del contenido. */
+   en los bordes y un leve resplandor del acento arriba. Queda fijo detrás del contenido. */
 .fondo-gastado {
   position: relative;
   isolation: isolate;
@@ -82,13 +140,13 @@ html {
   z-index: -1;
   pointer-events: none;
   background:
-    /* resplandor turquesa */
-    radial-gradient(ellipse 70% 45% at 60% -10%, rgb(31 199 182 / 0.09), transparent 70%),
+    /* resplandor */
+    radial-gradient(ellipse 70% 45% at 60% -10%, color-mix(in srgb, var(--tema-acento) 9%, transparent), transparent 70%),
     /* viñeta */
     radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.85) 100%),
     /* textura: ruido SVG de 1 KB, muy tenue */
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E"),
-    var(--color-fondo);
+    var(--tema-fondo);
 }
 
 /* En computadora, la imagen del túnel muy tenue y fija detrás de todo.
@@ -104,9 +162,13 @@ html {
     /* Tenue: la textura de papel y el texto siguen mandando. */
     opacity: 0.16;
   }
+  /* El navegador descarga solo la del tema en uso. */
+  [data-tema="rojo"] .fondo-gastado::after {
+    background-image: url("/fondo-1-rojo.webp");
+  }
 }
 
-/* Resplandor turquesa tenue detrás de una portada o imagen destacada.
+/* Resplandor tenue del acento detrás de una portada o imagen destacada.
    Es solo un degradado (sin filter: blur), liviano también en el celular.
    No tiñe la imagen: queda detrás. */
 .resplandor {
@@ -118,7 +180,7 @@ html {
   position: absolute;
   inset: -6% -14%;
   z-index: -1;
-  background: radial-gradient(closest-side, rgb(31 199 182 / 0.28), rgb(31 199 182 / 0.08) 60%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tema-acento) 28%, transparent), color-mix(in srgb, var(--tema-acento) 8%, transparent) 60%, transparent);
 }
 
 /* Cinta de papel en una esquina (pegada sobre la portada destacada). */
@@ -127,9 +189,9 @@ html {
   z-index: 1;
   width: 5.5rem;
   height: 1.6rem;
-  background: rgb(220 235 230 / 0.16);
-  border-left: 1px dashed rgb(220 235 230 / 0.22);
-  border-right: 1px dashed rgb(220 235 230 / 0.22);
+  background: color-mix(in srgb, var(--tema-texto) 16%, transparent);
+  border-left: 1px dashed color-mix(in srgb, var(--tema-texto) 22%, transparent);
+  border-right: 1px dashed color-mix(in srgb, var(--tema-texto) 22%, transparent);
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
   pointer-events: none;
 }
@@ -144,14 +206,14 @@ html {
   rotate: -32deg;
 }
 
-/* Bloque del inicio: borde fino gastado y, arriba, una línea turquesa que
+/* Bloque del inicio: borde fino gastado y, arriba, una línea del acento que
    se desvanece, como un papel con el canto gastado. */
 .bloque-zine {
   position: relative;
-  border: 1px solid rgb(24 41 37 / 0.6);
+  border: 1px solid color-mix(in srgb, var(--tema-linea) 60%, transparent);
   background:
-    linear-gradient(to right, rgb(31 199 182 / 0.55), transparent 55%) top / 100% 1px no-repeat,
-    var(--color-superficie);
+    linear-gradient(to right, color-mix(in srgb, var(--tema-acento) 55%, transparent), transparent 55%) top / 100% 1px no-repeat,
+    var(--tema-superficie);
   box-shadow: var(--shadow-tarjeta);
 }
 /* Borde gastado: un borde más claro encima, con una máscara de ruido que
@@ -160,7 +222,7 @@ html {
   content: "";
   position: absolute;
   inset: -1px;
-  border: 1px solid var(--color-linea-fuerte);
+  border: 1px solid var(--tema-linea-fuerte);
   border-radius: inherit;
   pointer-events: none;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 140px 140px;

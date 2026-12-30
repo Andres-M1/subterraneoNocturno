@@ -1,9 +1,12 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import logoTurquesa from "../../../public/logo-turquesa.png";
+import { LOGO_POR_TEMA } from "@/lib/imagenes-tema";
+import { useTema } from "./tema-actual";
 
 type Props = {
-  // "imagen": el logo turquesa (barra lateral, menú del celular, login).
+  // "imagen": el logo del tema en uso (barra lateral, menú del celular, login).
   // "texto": el nombre en letras, para lugares chicos donde el logo no se leería.
   variante?: "imagen" | "texto";
   // Ancho del logo en imagen (clases de Tailwind).
@@ -13,11 +16,12 @@ type Props = {
 };
 
 export function Logo({ variante = "imagen", className = "w-44", sinLink = false }: Props) {
+  const tema = useTema();
   const contenido =
     variante === "imagen" ? (
       // Importada: Next conoce su tamaño real y la sirve achicada en WebP.
       <Image
-        src={logoTurquesa}
+        src={LOGO_POR_TEMA[tema]}
         alt="Subterráneo Nocturno Zine"
         sizes="(min-width: 1024px) 200px, 176px"
         className={`h-auto ${className}`}

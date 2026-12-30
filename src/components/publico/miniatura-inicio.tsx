@@ -7,7 +7,7 @@ export type DatosMiniatura = {
   imagenUrl: string;
   titulo: string;
   detalle?: string;
-  // Texto chico en turquesa arriba del título (por ejemplo, "#24" o la banda).
+  // Texto chico en el color de acento arriba del título (por ejemplo, "#24" o la banda).
   etiqueta?: string;
 };
 

@@ -12,7 +12,7 @@ import { MenuPanel } from "./menu-panel";
 // izquierda; en el celular, el mismo contenido va en un panel que se desliza
 // (estilos .panel-menu en globals.css).
 
-// Recuadro fino turquesa con la palabra "ADMIN", debajo del logo.
+// Recuadro fino con la palabra "ADMIN", debajo del logo.
 export function RecuadroAdmin() {
   return (
     <span className="inline-flex items-center border border-acento/45 py-1 pr-[calc(1rem-0.45em)] pl-4 text-xs font-bold tracking-[0.45em] text-acento-texto">
@@ -61,7 +61,7 @@ export function BarraLateralPanel({ contadorMensajes }: PropsBarra) {
       <div className="px-5">
         <SeparadorMetal />
       </div>
-      <nav aria-label="Secciones del panel" className="px-3 py-6 pantalla-baja:py-3">
+      <nav aria-label="Secciones del panel" className="px-3 py-3 pantalla-baja:py-1.5">
         <MenuPanel contadorMensajes={contadorMensajes} />
       </nav>
       <div className="mt-auto">

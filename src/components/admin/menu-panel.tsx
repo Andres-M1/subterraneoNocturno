@@ -19,6 +19,7 @@ export const SECCIONES_PANEL: { href: string; texto: string; icono: NombreIcono 
   { href: "/admin/resenas", texto: "Reseñas", icono: "resenas" },
   { href: "/admin/ilustradores", texto: "Ilustradores", icono: "ilustradores" },
   { href: "/admin/notas", texto: "Notas", icono: "notas" },
+  { href: "/admin/apariencia", texto: "Apariencia", icono: "apariencia" },
 ];
 
 // Inicio solo cuando es exactamente /admin; las demás incluyen sus
@@ -46,7 +47,7 @@ function ListaSecciones({ rutaActual, alElegir, contadorMensajes }: Props & { ru
               href={seccion.href}
               onClick={alElegir}
               aria-current={activa ? "page" : undefined}
-              className={`flex min-h-12 items-center gap-4 rounded-sm border-l-2 px-3 text-sm uppercase tracking-[0.15em] transition-colors pantalla-baja:min-h-10 ${
+              className={`flex min-h-11 items-center gap-4 rounded-sm border-l-2 px-3 text-sm uppercase tracking-[0.15em] transition-colors pantalla-baja:min-h-10 ${
                 activa
                   ? "border-acento bg-linear-to-r from-acento/15 to-transparent text-acento-texto"
                   : "border-transparent text-texto hover:bg-superficie hover:text-acento-texto"

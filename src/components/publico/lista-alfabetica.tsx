@@ -90,7 +90,7 @@ export function ListaAlfabetica<T extends { id: string; nombre: string }>({
             >
               <h2
                 id={`${idDeGrupo(letra)}-titulo`}
-                className="flex items-center gap-3 font-titulo text-3xl text-acento"
+                className="flex items-center gap-3 font-titulo text-3xl text-acento-letra"
               >
                 {letra}
                 <span aria-hidden="true" className="h-px flex-1 bg-linear-to-r from-linea-fuerte to-transparent" />

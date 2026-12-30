@@ -300,7 +300,7 @@ export function CarruselAgenda({ recitales }: { recitales: RecitalCarrusel[] }) 
 }
 
 // Flecha sobre el costado del flyer: círculo oscuro semitransparente con
-// borde fino turquesa, para que se vea sobre cualquier imagen. El área
+// borde fino del color de acento, para que se vea sobre cualquier imagen. El área
 // táctil es de 44 px aunque el círculo sea más chico. Va en la misma celda
 // que el flyer, pero fuera del link: apretarla no abre la agenda.
 function BotonFlecha({
@@ -320,7 +320,7 @@ function BotonFlecha({
         esAnterior ? "ml-1 justify-self-start" : "mr-1 justify-self-end"
       }`}
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-acento/60 bg-fondo/70 text-texto shadow-[0_0_0_1px_rgb(0_0_0/0.45),0_2px_8px_rgb(0_0_0/0.5)] transition-[background-color,border-color,color,box-shadow] duration-150 group-hover/flecha:border-acento group-hover/flecha:bg-fondo/90 group-hover/flecha:text-acento-texto group-hover/flecha:shadow-[0_0_0_1px_rgb(0_0_0/0.45),0_0_12px_rgb(31_199_182/0.45)] group-focus-visible/flecha:border-acento group-focus-visible/flecha:bg-fondo/90 group-focus-visible/flecha:text-acento-texto motion-reduce:transition-none">
+      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-acento/60 bg-fondo/70 text-texto shadow-[0_0_0_1px_rgb(0_0_0/0.45),0_2px_8px_rgb(0_0_0/0.5)] transition-[background-color,border-color,color,box-shadow] duration-150 group-hover/flecha:border-acento group-hover/flecha:bg-fondo/90 group-hover/flecha:text-acento-texto group-hover/flecha:shadow-flecha-activa group-focus-visible/flecha:border-acento group-focus-visible/flecha:bg-fondo/90 group-focus-visible/flecha:text-acento-texto motion-reduce:transition-none">
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"

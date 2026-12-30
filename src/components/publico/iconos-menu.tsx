@@ -68,6 +68,13 @@ const DIBUJOS = {
       <path d="M15 3v4h4M9 11h7M9 14h7M9 17h4" />
     </>
   ),
+  // Panel: "Apariencia" (gota de pintura, media llena)
+  apariencia: (
+    <>
+      <path d="M12 3s6.5 6.6 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 9.6 12 3 12 3Z" />
+      <path d="M12 3v17.7M12 10l4.4-.6M12 14h6.4M12 18l5-.6" />
+    </>
+  ),
   // Panel: "Agregar"
   agregar: <path d="M12 5v14M5 12h14" />,
   // Panel: "Ver el sitio" (ojo)

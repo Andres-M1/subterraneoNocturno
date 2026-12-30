@@ -5,7 +5,7 @@
 export const estiloTarjeta = "rounded-sm border border-linea bg-superficie/95 shadow-tarjeta";
 
 // Campo de texto, fecha, número o lista. Si el navegador lo marca como
-// incompleto o mal escrito (después de tocarlo o al guardar), el borde se pone rojo.
+// incompleto o mal escrito (después de tocarlo o al guardar), el borde toma el color de peligro.
 export const estiloCampo =
   "min-h-12 w-full rounded-sm border border-linea-fuerte bg-superficie-alta px-3 text-base text-texto placeholder:text-apagado/70 transition-colors hover:border-acento/50 focus:border-acento user-invalid:border-peligro";
 
@@ -22,5 +22,5 @@ export const estiloAyuda = "text-sm font-normal text-apagado";
 export const estiloGrupo = "flex flex-col gap-4 rounded-sm border border-linea-fuerte/70 p-4";
 export const estiloTituloGrupo = "px-1 font-semibold";
 
-// Aviso que pide atención sin ser un error (ámbar).
-export const estiloAviso = "rounded-sm border border-amber-400/60 bg-amber-400/5 p-3 text-sm text-amber-200";
+// Aviso que pide atención sin ser un error.
+export const estiloAviso = "rounded-sm border border-aviso/60 bg-aviso/5 p-3 text-sm text-aviso-texto";

@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ComponentProps } from "react";
 
 // Botón único del panel. Tres variantes:
-// - "principal": turquesa sólido con texto oscuro (Guardar, Agregar).
-// - "secundario": solo borde turquesa (Editar, Cancelar, Cambiar, Subir, Bajar…).
-// - "peligro": borde rojo (Borrar, Quitar).
+// - "principal": color de acento sólido (Guardar, Agregar).
+// - "secundario": solo borde del color de acento (Editar, Cancelar, Cambiar, Subir, Bajar…).
+// - "peligro": borde del color de peligro (Borrar, Quitar): rojo o, en el tema rojo, ámbar.
 // Deshabilitado (mientras guarda o sube) se ve apagado y no responde.
 export type VarianteBoton = "principal" | "secundario" | "peligro";
 
@@ -13,7 +13,7 @@ const baseBoton =
 
 const ESTILO_POR_VARIANTE: Record<VarianteBoton, string> = {
   principal:
-    "border border-acento bg-acento text-fondo shadow-[0_8px_20px_-10px_rgb(31_199_182/0.55)] hover:brightness-110 active:brightness-95 disabled:hover:brightness-100",
+    "border border-acento bg-acento text-sobre-acento shadow-boton hover:bg-acento-hover hover:brightness-(--tema-brillo-hover) active:brightness-95 disabled:hover:bg-acento disabled:hover:brightness-100",
   secundario:
     "border border-acento/70 bg-fondo/40 text-texto hover:border-acento hover:bg-acento/10 hover:text-acento-texto active:bg-acento/20 disabled:hover:border-acento/70 disabled:hover:bg-fondo/40 disabled:hover:text-texto",
   peligro:
