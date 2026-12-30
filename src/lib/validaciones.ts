@@ -321,6 +321,6 @@ export const esquemaMensaje = z.object({
 export type DatosMensaje = z.infer<typeof esquemaMensaje>;
 
 // Temas de color del sitio. Los colores de cada uno están en globals.css.
-export const esquemaTema = z.enum(["turquesa", "rojo"]);
+export const esquemaTema = z.enum(["turquesa", "rojo", "naranja"]);
 
 export type Tema = z.infer<typeof esquemaTema>;

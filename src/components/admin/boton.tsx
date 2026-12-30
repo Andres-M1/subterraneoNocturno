@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, ComponentProps } from "react";
 // Botón único del panel. Tres variantes:
 // - "principal": color de acento sólido (Guardar, Agregar).
 // - "secundario": solo borde del color de acento (Editar, Cancelar, Cambiar, Subir, Bajar…).
-// - "peligro": borde del color de peligro (Borrar, Quitar): rojo o, en el tema rojo, ámbar.
+// - "peligro": borde del color de peligro (Borrar, Quitar): rojo, ámbar o rosa según el tema.
 // Deshabilitado (mientras guarda o sube) se ve apagado y no responde.
 export type VarianteBoton = "principal" | "secundario" | "peligro";
 

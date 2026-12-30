@@ -12,16 +12,17 @@ import { MensajeError } from "./piezas-panel";
 const TEMAS: { id: Tema; nombre: string }[] = [
   { id: "turquesa", nombre: "Turquesa" },
   { id: "rojo", nombre: "Rojo y negro" },
+  { id: "naranja", nombre: "Naranja y negro" },
 ];
 
-// Las dos tarjetas de Apariencia: cómo se ve cada tema, cuál está en uso y
-// el botón para usar el otro.
+// Las tarjetas de Apariencia: cómo se ve cada tema, cuál está en uso y el
+// botón para usar otro.
 export function SelectorTema({ temaEnUso }: { temaEnUso: Tema }) {
   const [estado, cambiar, cambiando] = useActionState(cambiarTema, {});
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="grid gap-6 sm:grid-cols-2">
+      <ul className="grid gap-6 md:grid-cols-3 md:gap-4">
         {TEMAS.map(({ id, nombre }) => {
           const enUso = id === temaEnUso;
           return (
@@ -62,22 +63,23 @@ export function SelectorTema({ temaEnUso }: { temaEnUso: Tema }) {
 }
 
 // Dibujo en chico del inicio del sitio. Es decorativo: data-tema hace que use
-// los colores de ese tema, aunque el panel esté en el otro.
+// los colores de ese tema, aunque el panel esté en otro. Es un contenedor
+// (@container): en una tarjeta angosta, las letras y el botón se achican.
 function MuestraTema({ tema }: { tema: Tema }) {
   return (
     <div
       data-tema={tema}
       aria-hidden="true"
-      className="relative flex aspect-4/3 items-center gap-4 overflow-hidden rounded-sm border border-linea-fuerte bg-fondo p-4"
+      className="@container relative flex aspect-4/3 items-center gap-3 overflow-hidden rounded-sm border border-linea-fuerte bg-fondo p-3"
     >
-      <Image src={TUNEL_POR_TEMA[tema]} alt="" fill sizes="(min-width: 640px) 400px, 90vw" className="object-cover" />
+      <Image src={TUNEL_POR_TEMA[tema]} alt="" fill sizes="(min-width: 768px) 260px, 90vw" className="object-cover" />
       <span className="absolute inset-0 bg-linear-to-tr from-fondo/95 via-fondo/60 to-fondo/5" />
       <Image src={LOGO_POR_TEMA[tema]} alt="" sizes="160px" className="relative h-auto w-2/5" />
       <span className="relative flex min-w-0 flex-1 flex-col items-start gap-2">
-        <span className="text-[0.65rem] font-bold uppercase tracking-[0.15em] text-acento-texto">Último número</span>
+        <span className="text-[0.65rem] font-bold uppercase text-acento-texto @[12rem]:tracking-[0.1em]">Último número</span>
         <span className="font-titulo text-2xl uppercase leading-none text-texto">Título</span>
-        <span className="text-xs text-apagado">Texto de ejemplo</span>
-        <span className="rounded-sm bg-acento px-3 py-1.5 text-xs font-bold text-sobre-acento">Ver número</span>
+        <span className="hidden text-xs text-apagado @[12rem]:inline">Texto de ejemplo</span>
+        <span className="rounded-sm bg-acento px-2 py-1.5 text-[0.65rem] font-bold @[12rem]:px-3 @[12rem]:text-xs text-sobre-acento">Ver número</span>
       </span>
     </div>
   );

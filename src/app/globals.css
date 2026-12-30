@@ -47,6 +47,28 @@
   --tema-aviso-fuerte: #e6dccd;
   --tema-aviso-texto: #e6dccd;
 }
+[data-tema="naranja"] {
+  --tema-fondo: #0c0a08; /* negro cálido */
+  --tema-superficie: #16120d;
+  --tema-superficie-alta: #221b13;
+  --tema-texto: #f1ebe2; /* hueso (16,7:1 sobre el fondo) */
+  --tema-apagado: #b3a89a; /* 8,5:1 sobre el fondo, 7,3:1 sobre campos */
+  --tema-linea: #2b2118;
+  --tema-linea-fuerte: #5a432a;
+  --tema-acento: #f58a07; /* naranja ámbar (8:1 sobre el fondo) */
+  --tema-acento-hover: #f58a07;
+  --tema-brillo-hover: 110%; /* se aclara, como en Turquesa */
+  --tema-acento-texto: #ffab45; /* 10,5:1 sobre el fondo, 9:1 sobre campos */
+  --tema-acento-letra: #f58a07;
+  --tema-sobre-acento: #0c0a08; /* 8:1 */
+  /* Rosa fuerte para errores y botones de borrar: ni el ámbar ni el rojo se
+     distinguirían bien del naranja (6,4:1 o más). */
+  --tema-peligro: #ff6f91;
+  /* Avisos en hueso, como en Rojo y negro. */
+  --tema-aviso: #cfc3b4;
+  --tema-aviso-fuerte: #e6dccd;
+  --tema-aviso-texto: #e6dccd;
+}
 
 /* "inline": cada clase usa la variable del tema más cercano. */
 @theme inline {
@@ -165,6 +187,9 @@ html {
   /* El navegador descarga solo la del tema en uso. */
   [data-tema="rojo"] .fondo-gastado::after {
     background-image: url("/fondo-1-rojo.webp");
+  }
+  [data-tema="naranja"] .fondo-gastado::after {
+    background-image: url("/fondo-1-naranja.webp");
   }
 }
 

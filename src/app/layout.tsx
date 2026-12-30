@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, JetBrains_Mono } from "next/font/google";
 import { ProveedorTema } from "@/components/publico/tema-actual";
+import { ICONO_POR_TEMA } from "@/lib/imagenes-tema";
 import { obtenerTema } from "@/lib/tema";
 import "./globals.css";
 
@@ -17,10 +18,19 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--fuente-jetbrains",
 });
 
-export const metadata: Metadata = {
-  title: "Subterráneo Nocturno",
-  description: "Fanzines sobre bandas de rock",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { ico, png } = ICONO_POR_TEMA[await obtenerTema()];
+  return {
+    title: "Subterráneo Nocturno",
+    description: "Fanzines sobre bandas de rock",
+    icons: {
+      icon: [
+        { url: ico.src, sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+        { url: png.src, sizes: "192x192", type: "image/png" },
+      ],
+    },
+  };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // El tema ya viene puesto en el HTML: no se ve el otro color al cargar.
