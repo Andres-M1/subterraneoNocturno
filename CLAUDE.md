@@ -29,6 +29,7 @@ src/
     (publico)/            # Sitio: inicio, numeros, agenda, noticias, bandas, resenas, ilustradores, notas, sobre, contacto
     admin/(panel)/        # Panel: mensajes, números, agenda, noticias, bandas, reseñas, ilustradores, notas, apariencia (cada página verifica la sesión)
     admin/login/          # Login
+    not-found.tsx         # "No encontrado" de direcciones que no existen; (publico)/not-found.tsx, el de notFound()
     api/subida/           # Permiso para subir una imagen a Blob
   components/publico/, components/admin/
     publico/imagen-ampliable.tsx  # Visor único de imágenes (Agenda, Reseñas y Notas)
@@ -47,8 +48,9 @@ src/
     imagenes-tema.ts      # Logo y túnel de cada tema
     limite-login.ts       # Límite de intentos: login (clave = ip) y Contacto (clave = "contacto:<ip>")
     pdf-navegador.ts      # PDF → imágenes en el navegador del panel (pdf.js, carga diferida)
+    existe-registro.ts    # Lo usa proxy.ts: Next manda el 200 antes de que la página llegue a notFound()
     db.ts, auth.ts
-  proxy.ts                # Primera barrera para /admin
+  proxy.ts                # Primera barrera para /admin y 404 de los registros borrados
 scripts/copiar-pdfjs.mjs  # Copia worker y decodificadores de pdf.js a public/pdfjs (postinstall)
 prisma/schema.prisma
 docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia-estilo.jpeg es la anterior, en rojo)

@@ -4,15 +4,17 @@ import type { NombreIcono } from "@/components/publico/iconos-menu";
 
 export const NOMBRE_SITIO = "Subterráneo Nocturno";
 
-// Textos marcados como provisorios en la página hasta tener los definitivos.
-// Al reemplazar uno, sacá también su <TextoProvisorio> donde se muestra.
 export const LEMA = "Fanzine de rock";
 
 // Links externos. Si uno queda vacío, su botón no aparece.
 export const LINKS_EXTERNOS = {
-  instagram: "",
+  instagram: "https://www.instagram.com/zine_subterraneonocturno/",
   archivoCompletoDrive: "",
 };
+
+// Muestra u oculta "Sobre el zine". Con false no aparecen su línea del menú ni
+// su bloque del inicio, y /sobre da "no encontrado".
+export const MOSTRAR_SOBRE_EL_ZINE: boolean = true;
 
 // Menú principal. Para sumar una sección (por ejemplo, Bandas), agregá una
 // línea acá con la ruta de una página que ya exista. El ícono es opcional:
@@ -25,7 +27,9 @@ export const MENU_PRINCIPAL: { href: string; texto: string; icono?: NombreIcono 
   { href: "/bandas", texto: "Bandas", icono: "bandas" },
   { href: "/resenas", texto: "Reseñas", icono: "resenas" },
   { href: "/ilustradores", texto: "Arte Ilustrado", icono: "ilustradores" },
-  { href: "/sobre", texto: "Sobre el zine", icono: "sobre" },
+  ...(MOSTRAR_SOBRE_EL_ZINE
+    ? [{ href: "/sobre", texto: "Sobre el zine", icono: "sobre" as const }]
+    : []),
   { href: "/contacto", texto: "Contacto", icono: "contacto" },
 ];
 

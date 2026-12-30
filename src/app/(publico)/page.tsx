@@ -7,7 +7,6 @@ import { FilaNota } from "@/components/publico/notas-relacionadas";
 import { NumeroDestacado } from "@/components/publico/numero-destacado";
 import { FilaNoticia } from "@/components/publico/tarjeta-noticia";
 import { SeparadorMetal } from "@/components/publico/separador-metal";
-import { TextoProvisorio } from "@/components/publico/texto-provisorio";
 import { obtenerBandasRecientes } from "@/lib/bandas";
 import { mesYAnio } from "@/lib/fechas";
 import { obtenerIlustradoresRecientes } from "@/lib/ilustradores";
@@ -15,7 +14,7 @@ import { duenioDeNota, obtenerNotasRecientes } from "@/lib/notas";
 import { elegirNoticiasInicio, obtenerNoticias } from "@/lib/noticias";
 import { obtenerNumerosPublicos } from "@/lib/numeros";
 import { obtenerResenas } from "@/lib/resenas";
-import { NOMBRE_SITIO } from "@/lib/sitio";
+import { MOSTRAR_SOBRE_EL_ZINE, NOMBRE_SITIO } from "@/lib/sitio";
 
 const CANTIDAD_MINIATURAS = 4;
 const CANTIDAD_NOTAS = 3;
@@ -189,18 +188,18 @@ export default async function PaginaInicio() {
           </div>
         )}
 
-        <BloqueInicio
-          titulo="Sobre el zine"
-          enlace={{ href: "/sobre", texto: "Leer más" }}
-          className={ANCHO_COMPLETO}
-        >
-          <TextoProvisorio>
+        {MOSTRAR_SOBRE_EL_ZINE && (
+          <BloqueInicio
+            titulo="Sobre el zine"
+            enlace={{ href: "/sobre", texto: "Leer más" }}
+            className={ANCHO_COMPLETO}
+          >
             <p className="text-sm leading-relaxed text-apagado">
-              Dos o tres líneas que presenten el zine: quiénes lo hacen y qué escena cubre.
-              Reemplazar por el texto definitivo.
+              Fanzine fundado en 1990 en La Plata, Argentina, dedicado a difundir bandas under de
+              heavy metal, thrash, death, black, doom y grindcore.
             </p>
-          </TextoProvisorio>
-        </BloqueInicio>
+          </BloqueInicio>
+        )}
       </div>
     </div>
   );
