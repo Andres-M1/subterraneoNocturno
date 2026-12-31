@@ -23,6 +23,8 @@ export async function obtenerRecitales() {
       ciudad: true,
       flyerUrl: true,
       linkEntradas: true,
+      aliasTransferencia: true,
+      titularTransferencia: true,
     },
   });
 }

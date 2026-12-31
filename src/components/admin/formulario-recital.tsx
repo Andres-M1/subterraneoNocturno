@@ -30,6 +30,8 @@ type ValoresIniciales = {
   ciudad: string;
   flyerUrl: string;
   linkEntradas: string | null;
+  aliasTransferencia: string | null;
+  titularTransferencia: string | null;
 };
 
 type Props = {
@@ -175,7 +177,8 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
       <label className={estiloEtiqueta}>
         <span>Link para comprar entradas <span className={estiloAyuda}>(opcional)</span></span>
         <span id="ayuda-link-entradas" className={estiloAyuda}>
-          Copiá el link de la página de venta. Si no hay, dejalo vacío.
+          Solo si se compra en una página web. Si se paga por transferencia, dejalo vacío y
+          completá el alias.
         </span>
         <input
           name="linkEntradas"
@@ -185,6 +188,40 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
           defaultValue={valoresIniciales?.linkEntradas ?? ""}
           maxLength={500}
           aria-describedby="ayuda-link-entradas"
+          className={estiloCampo}
+        />
+      </label>
+
+      <label className={estiloEtiqueta}>
+        <span>Alias para transferir <span className={estiloAyuda}>(opcional)</span></span>
+        <span id="ayuda-alias" className={estiloAyuda}>
+          Si la entrada se paga por transferencia, escribí el alias. Por ejemplo: banda.rock.2026.
+          También sirve el CBU o CVU.
+        </span>
+        <input
+          name="aliasTransferencia"
+          defaultValue={valoresIniciales?.aliasTransferencia ?? ""}
+          maxLength={100}
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-describedby="ayuda-alias"
+          className={estiloCampo}
+        />
+      </label>
+
+      <label className={estiloEtiqueta}>
+        <span>A nombre de quién <span className={estiloAyuda}>(opcional)</span></span>
+        <span id="ayuda-titular" className={estiloAyuda}>
+          El nombre que aparece al transferir, así la gente sabe que está bien.
+        </span>
+        <input
+          name="titularTransferencia"
+          defaultValue={valoresIniciales?.titularTransferencia ?? ""}
+          maxLength={100}
+          autoComplete="off"
+          aria-describedby="ayuda-titular"
           className={estiloCampo}
         />
       </label>

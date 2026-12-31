@@ -1,5 +1,6 @@
 import type { RecitalPublico } from "@/lib/agenda";
 import { partesDeFechaRecital } from "@/lib/fechas";
+import { BotonCopiarAlias } from "./boton-copiar-alias";
 import { estiloBotonPrincipal, estiloTarjeta } from "./estilos";
 import { ImagenAmpliable } from "./imagen-ampliable";
 
@@ -37,6 +38,18 @@ export function TarjetaRecital({ recital, pasado = false }: Props) {
           >
             Entradas
           </a>
+        )}
+        {recital.aliasTransferencia && !pasado && (
+          <div
+            className={`flex flex-col gap-2 rounded-sm border border-linea-fuerte bg-fondo/40 p-3 text-sm ${recital.linkEntradas ? "" : "mt-auto"}`}
+          >
+            <p className="text-apagado">Entradas por transferencia</p>
+            <BotonCopiarAlias alias={recital.aliasTransferencia}>
+              {recital.titularTransferencia && (
+                <p className="break-words text-apagado">A nombre de {recital.titularTransferencia}</p>
+              )}
+            </BotonCopiarAlias>
+          </div>
         )}
       </div>
     </article>

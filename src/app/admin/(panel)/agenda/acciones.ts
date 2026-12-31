@@ -6,7 +6,7 @@ import { ETIQUETA_AGENDA } from "@/lib/agenda";
 import { exigirAdmin } from "@/lib/auth";
 import { borrarArchivos, verificarArchivoSubido } from "@/lib/blob";
 import { db } from "@/lib/db";
-import { esquemaIdNumero, esquemaRecital } from "@/lib/validaciones";
+import { esquemaIdNumero, esquemaRecital, LARGO_MAXIMO_TITULAR } from "@/lib/validaciones";
 
 export type EstadoFormularioRecital = {
   error?: string;
@@ -50,6 +50,8 @@ async function guardarRecital(
     ciudad: formulario.get("ciudad"),
     flyerUrl: formulario.get("flyerUrl"),
     linkEntradas: formulario.get("linkEntradas") ?? "",
+    aliasTransferencia: formulario.get("aliasTransferencia") ?? "",
+    titularTransferencia: formulario.get("titularTransferencia") ?? "",
   });
   if (!datos.success) {
     const camposConError = new Set(datos.error.issues.map((problema) => problema.path[0]));
@@ -59,12 +61,39 @@ async function guardarRecital(
           "Revisá el link de entradas: tiene que empezar con https://. Si no hay, dejalo vacío.",
       };
     }
+    if (datos.error.issues.some((problema) => problema.message === "faltaAlias")) {
+      return {
+        error:
+          "Pusiste a nombre de quién está, pero falta el alias. Completalo o borrá el nombre.",
+      };
+    }
+    if (camposConError.has("aliasTransferencia")) {
+      return {
+        error:
+          "Revisá el alias: tiene que tener entre 6 y 20 letras (sin tildes ni ñ), números, puntos o guiones. Si es un CBU o CVU, son 22 números seguidos, sin espacios.",
+      };
+    }
+    if (camposConError.has("titularTransferencia")) {
+      return {
+        error: `El nombre de la persona que recibe la transferencia es muy largo: puede tener hasta ${LARGO_MAXIMO_TITULAR} letras.`,
+      };
+    }
     if (camposConError.has("hora")) {
       return { error: "Revisá la hora. Si no la sabés, dejala vacía." };
     }
     return { error: "Revisá los datos: falta completar algo o hay un valor inválido." };
   }
-  const { titulo, fecha, hora, lugar, ciudad, flyerUrl, linkEntradas } = datos.data;
+  const {
+    titulo,
+    fecha,
+    hora,
+    lugar,
+    ciudad,
+    flyerUrl,
+    linkEntradas,
+    aliasTransferencia,
+    titularTransferencia,
+  } = datos.data;
 
   try {
     const recitalActual = idRecital
@@ -93,6 +122,8 @@ async function guardarRecital(
       ciudad,
       flyerUrl,
       linkEntradas,
+      aliasTransferencia,
+      titularTransferencia,
     };
     if (recitalActual) {
       await db.recital.update({ where: { id: recitalActual.id }, data: datosRecital });

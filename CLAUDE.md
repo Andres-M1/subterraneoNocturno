@@ -8,7 +8,9 @@
 - Confirmá antes de instalar dependencias nuevas.
 - La seguridad es prioridad: ante la duda, elegí la opción más segura.
 - No hagas commit hasta que yo pruebe. Nada pasa a main sin mi OK. El push lo hago yo.
-- La base es la misma en local y en la web publicada: las migraciones solo agregan cosas, y me mostrás el SQL antes de aplicarlas.
+- Local usa una base de PRUEBA (.env.local, host ep-wild-dream-blys8w0l), separada de la real de la web publicada (ep-falling-sun-blljfyyk). No usar .env.produccion ni tocar la base real sin mi OK.
+- Las migraciones solo agregan cosas, y me mostrás el SQL antes de aplicarlas. Antes de cada una, comprobar el host de SUBTERRANEO_DB_DATABASE_URL_UNPOOLED (mostrando solo el host). Van primero a la de prueba; a la real, antes de publicar el código que las necesita.
+- Las imágenes de Blob SÍ se comparten con la web publicada: desde local no borrar ni cambiar la imagen de contenido copiado de la base real (se borraría también de la web). Probar con registros e imágenes nuevos.
 
 # Proyecto: Subterráneo Nocturno
 
@@ -59,11 +61,11 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
 ## Comandos
 - `npm run dev`: desarrollo. `npm run build`: build de producción.
 - `npm run credenciales -- --guardar`: usuario y contraseña nuevos en .env.local (en Vercel se cargan a mano, y después se vuelve a publicar).
-- `npx prisma migrate deploy`: aplica las migraciones a la base, que es la real. Solo con mi OK al SQL. No usar `migrate dev` ni `migrate reset`: pueden borrar datos.
+- `npx prisma migrate deploy`: aplica las migraciones a la base de .env.local, que es la de prueba. Solo con mi OK al SQL y después de comprobar el host. No usar `migrate dev` ni `migrate reset`: pueden borrar datos.
 
 ## Datos
 - `Numero`: titulo, numero, fecha, descripcion, portadaUrl, linkCarpetaDrive (PDF o carpeta de Drive; obligatorio en el formulario, opcional en la base), linkFlipbook (opcional, FlipHTML5).
-- `Recital`: titulo, fecha, hora y linkEntradas opcionales, lugar, ciudad, flyerUrl. Próximo o anterior se calcula con la fecha de hoy en Argentina.
+- `Recital`: titulo, fecha, hora y linkEntradas opcionales, lugar, ciudad, flyerUrl. Para pagar por transferencia, aliasTransferencia (alias de 6 a 20 caracteres, o CBU/CVU de 22 números) y titularTransferencia (hasta 100; no va sin alias), opcionales. Se puede cargar el link, el alias, los dos o ninguno. En la tarjeta de la Agenda, con botón "Copiar alias" y solo si el recital no pasó; el carrusel del inicio no los muestra. Próximo o anterior se calcula con la fecha de hoy en Argentina.
 - `Banda`: nombre (único según nombreNormalizado), imagenUrl, pais, genero, descripcion y links opcionales (Instagram, Bandcamp, Spotify, YouTube, sitio web).
 - `Ilustrador`: como Banda, sin género y con links opcionales a Instagram y sitio web. Sección "El Arte Ilustrado del Metal" (en el menú, "Arte Ilustrado").
 - `Nota`: titulo, fecha, autor opcional, de un ilustrador o de una banda (nunca de los dos: CHECK en la base). Texto opcional y hasta 12 páginas en imágenes (paginasUrls, en orden); al menos una de las dos cosas. Si se borra el dueño, la nota queda sin dueño (ON DELETE SET NULL): se sigue viendo y el panel la marca para reasignarla.
@@ -72,7 +74,7 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
   - Conversión de PDF en el panel: pdf.js se descarga recién al elegir un PDF (import dinámico); el visitante nunca lo baja. Al servidor no llega el PDF, solo las imágenes, que se verifican como cualquier otra. El admin ve las páginas convertidas antes de guardar; si una falla, se le sugiere subirla como captura.
 - `Noticia`: imagenUrl, titulo y fecha obligatorios (hoy por defecto en el formulario); texto corto (hasta 500) y link https opcionales; destacada (sí/no, por defecto no), que también se cambia desde la lista del panel. Las más nuevas primero (fecha y orden de carga). El panel marca "En el inicio" las que se muestran y avisa si hay más de 3 destacadas. La imagen se achica a 2800 px y se ve con el visor con zoom.
 - `Mensaje` (formulario de Contacto): nombre, apellido, pais, email y texto (hasta 2000, con saltos de línea), todos obligatorios; leido (por defecto no). Spam: campo trampa `sitio_web` (si viene completo, se responde "enviado" sin guardar), 5 mensajes por hora por visitante y 100 por día entre todos (lo que rechaza el primero no gasta el segundo), en la tabla IntentoLogin con otras claves (no se cruzan con el login). En el panel: los más nuevos primero, los no leídos resaltados y contados en el menú; queda leído al abrirlo en pantalla (no al armar la página, por la precarga de links). Se muestra siempre como texto. Pendiente: aviso por mail.
-- `Apariencia`: una sola fila (id = 1, CHECK en la base) con el tema de color, "turquesa", "rojo" o "naranja" (texto en la base, validado con Zod: sumar un tema no lleva migración). Sin fila, Turquesa. La caché se refresca al cambiarlo desde el panel; como la base es compartida pero la caché no, el tema de la web publicada se cambia desde el panel de la web, no desde local.
+- `Apariencia`: una sola fila (id = 1, CHECK en la base) con el tema de color, "turquesa", "rojo" o "naranja" (texto en la base, validado con Zod: sumar un tema no lleva migración). Sin fila, Turquesa. La caché se refresca al cambiarlo desde el panel; local y la web tienen cada una su base y su caché, así que el tema de la web publicada se cambia desde el panel de la web, no desde local.
 - `Resena`: banda, disco, anio (de 1900 al año que viene), pais e imagenUrl, todos obligatorios. Sin campo de texto: la reseña viene en la imagen, que se achica a 2800 px para que la letra chica se lea. La banda es texto libre: si coincide con una de Bandas (mismo nombre normalizado), el sitio enlaza a su página. Las últimas cargadas van primero.
 
 ## Diseño

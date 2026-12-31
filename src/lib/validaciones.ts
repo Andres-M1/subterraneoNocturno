@@ -129,16 +129,39 @@ const esquemaHoraOpcional = z
   .refine((texto) => texto === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(texto))
   .transform((texto) => texto || null);
 
-export const esquemaRecital = z.object({
-  titulo: z.string().trim().min(1).max(200),
-  // Viene de <input type="date">: AAAA-MM-DD.
-  fecha: z.iso.date(),
-  hora: esquemaHoraOpcional,
-  lugar: z.string().trim().min(1).max(200),
-  ciudad: z.string().trim().min(1).max(100),
-  flyerUrl: z.url({ protocol: /^https$/ }).max(500),
-  linkEntradas: esquemaLinkHttpsOpcional,
-});
+// Alias argentino (6 a 20 letras sin tildes ni ñ, números, puntos o guiones)
+// o CBU/CVU (22 números).
+const ALIAS_CBU_O_CVU = /^(?:[A-Za-z0-9.-]{6,20}|[0-9]{22})$/;
+
+export const LARGO_MAXIMO_TITULAR = 100;
+
+export const esquemaRecital = z
+  .object({
+    titulo: z.string().trim().min(1).max(200),
+    // Viene de <input type="date">: AAAA-MM-DD.
+    fecha: z.iso.date(),
+    hora: esquemaHoraOpcional,
+    lugar: z.string().trim().min(1).max(200),
+    ciudad: z.string().trim().min(1).max(100),
+    flyerUrl: z.url({ protocol: /^https$/ }).max(500),
+    linkEntradas: esquemaLinkHttpsOpcional,
+    // Opcionales. Vacíos se guardan como null.
+    aliasTransferencia: z
+      .string()
+      .trim()
+      .refine((texto) => texto === "" || ALIAS_CBU_O_CVU.test(texto))
+      .transform((texto) => texto || null),
+    titularTransferencia: z
+      .string()
+      .trim()
+      .max(LARGO_MAXIMO_TITULAR)
+      .transform((texto) => texto || null),
+  })
+  // El nombre solo no sirve para transferir.
+  .refine((recital) => !recital.titularTransferencia || recital.aliasTransferencia, {
+    message: "faltaAlias",
+    path: ["aliasTransferencia"],
+  });
 
 // Link opcional a un sitio puntual, validando el host exacto (o sus
 // subdominios si se indica). Vacío se guarda como null.
