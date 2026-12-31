@@ -32,7 +32,7 @@ src/
     not-found.tsx         # "No encontrado" de direcciones que no existen; (publico)/not-found.tsx, el de notFound()
     api/subida/           # Permiso para subir una imagen a Blob
   components/publico/, components/admin/
-    publico/imagen-ampliable.tsx  # Visor único de imágenes (Agenda, Reseñas y Notas)
+    publico/imagen-ampliable.tsx  # Visor único de imágenes (Agenda, Reseñas, Notas y Noticias)
     publico/lista-alfabetica.tsx  # Lista A-Z con buscador (Bandas e Ilustradores)
     publico/carrusel-agenda.tsx   # Carrusel de la Agenda del inicio (sin librerías)
     publico/tema-actual.tsx       # Comparte el tema con el logo (useTema)
@@ -46,7 +46,7 @@ src/
     mensajes.ts           # Guardado de los mensajes de Contacto (separado, para sumar después el aviso por mail)
     tema.ts               # Lee el tema con caché (obtenerTema); si la base falla, Turquesa
     imagenes-tema.ts      # Logo, túnel e ícono de la pestaña de cada tema
-    limite-login.ts       # Límite de intentos: login (clave = ip) y Contacto (clave = "contacto:<ip>")
+    limite-login.ts       # Límite de intentos: login (clave = ip) y Contacto (claves "contacto:<ip>" y "contacto:total")
     pdf-navegador.ts      # PDF → imágenes en el navegador del panel (pdf.js, carga diferida)
     existe-registro.ts    # Lo usa proxy.ts: Next manda el 200 antes de que la página llegue a notFound()
     db.ts, auth.ts
@@ -55,6 +55,11 @@ scripts/copiar-pdfjs.mjs  # Copia worker y decodificadores de pdf.js a public/pd
 prisma/schema.prisma
 docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia-estilo.jpeg es la anterior, en rojo)
 ```
+
+## Comandos
+- `npm run dev`: desarrollo. `npm run build`: build de producción.
+- `npm run credenciales -- --guardar`: usuario y contraseña nuevos en .env.local (en Vercel se cargan a mano, y después se vuelve a publicar).
+- `npx prisma migrate deploy`: aplica las migraciones a la base, que es la real. Solo con mi OK al SQL. No usar `migrate dev` ni `migrate reset`: pueden borrar datos.
 
 ## Datos
 - `Numero`: titulo, numero, fecha, descripcion, portadaUrl, linkCarpetaDrive (PDF o carpeta de Drive; obligatorio en el formulario, opcional en la base), linkFlipbook (opcional, FlipHTML5).
@@ -66,7 +71,7 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
   - Páginas: se achican a 2800 px como las reseñas. Un PDF se convierte en imágenes en el navegador con pdf.js, sin WebAssembly (decodificadores JPEG 2000 y JBIG2 en JavaScript común), así no hace falta abrir la CSP. Las páginas en blanco se marcan para revisarlas.
   - Conversión de PDF en el panel: pdf.js se descarga recién al elegir un PDF (import dinámico); el visitante nunca lo baja. Al servidor no llega el PDF, solo las imágenes, que se verifican como cualquier otra. El admin ve las páginas convertidas antes de guardar; si una falla, se le sugiere subirla como captura.
 - `Noticia`: imagenUrl, titulo y fecha obligatorios (hoy por defecto en el formulario); texto corto (hasta 500) y link https opcionales; destacada (sí/no, por defecto no), que también se cambia desde la lista del panel. Las más nuevas primero (fecha y orden de carga). El panel marca "En el inicio" las que se muestran y avisa si hay más de 3 destacadas. La imagen se achica a 2800 px y se ve con el visor con zoom.
-- `Mensaje` (formulario de Contacto): nombre, apellido, pais, email y texto (hasta 2000, con saltos de línea), todos obligatorios; leido (por defecto no). Spam: campo trampa `sitio_web` (si viene completo, se responde "enviado" sin guardar) y 5 mensajes por hora por visitante, en la tabla IntentoLogin con otra clave (no se cruza con el login). En el panel: los más nuevos primero, los no leídos resaltados y contados en el menú; queda leído al abrirlo en pantalla (no al armar la página, por la precarga de links). Se muestra siempre como texto. Pendiente: aviso por mail.
+- `Mensaje` (formulario de Contacto): nombre, apellido, pais, email y texto (hasta 2000, con saltos de línea), todos obligatorios; leido (por defecto no). Spam: campo trampa `sitio_web` (si viene completo, se responde "enviado" sin guardar), 5 mensajes por hora por visitante y 100 por día entre todos (lo que rechaza el primero no gasta el segundo), en la tabla IntentoLogin con otras claves (no se cruzan con el login). En el panel: los más nuevos primero, los no leídos resaltados y contados en el menú; queda leído al abrirlo en pantalla (no al armar la página, por la precarga de links). Se muestra siempre como texto. Pendiente: aviso por mail.
 - `Apariencia`: una sola fila (id = 1, CHECK en la base) con el tema de color, "turquesa", "rojo" o "naranja" (texto en la base, validado con Zod: sumar un tema no lleva migración). Sin fila, Turquesa. La caché se refresca al cambiarlo desde el panel; como la base es compartida pero la caché no, el tema de la web publicada se cambia desde el panel de la web, no desde local.
 - `Resena`: banda, disco, anio (de 1900 al año que viene), pais e imagenUrl, todos obligatorios. Sin campo de texto: la reseña viene en la imagen, que se achica a 2800 px para que la letra chica se lea. La banda es texto libre: si coincide con una de Bandas (mismo nombre normalizado), el sitio enlaza a su página. Las últimas cargadas van primero.
 
@@ -89,23 +94,25 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
 - No van en el inicio: frase del día, suscripción por email, pared de afiches ni buscador general.
 - /notas: lista de todas las notas, fuera del menú (se llega desde el inicio).
 - Todo tiene que andar en celular y computadora.
-- Imágenes ampliadas: un solo visor (imagen-ampliable.tsx) para Agenda, Reseñas y Notas. Pantalla completa sobre negro; zoom con doble toque, pellizco, clic o + y −; con zoom se mueve arrastrando y usa la versión de mejor calidad.
+- Imágenes ampliadas: un solo visor (imagen-ampliable.tsx) para Agenda, Reseñas, Notas y Noticias. Pantalla completa sobre negro; zoom con doble toque, pellizco, clic o + y −; con zoom se mueve arrastrando y usa la versión de mejor calidad.
 
 ## Seguridad (prioridad máxima)
 - Login con botón de ojo para mostrar la contraseña: arranca oculta y se oculta al enviar. Anda apenas se ve, antes de que cargue React, con un script chico en la página (formulario-login.tsx); no le saca el foco al campo ni mueve el cursor.
-- Contraseña del admin como hash (bcrypt); sesión en cookie firmada httpOnly, secure, sameSite=strict, con expiración; límite de intentos de login.
+- Contraseña del admin de 16 caracteres o más, guardada como hash (bcrypt); sesión en cookie firmada httpOnly, secure, sameSite=strict, con expiración; límite de intentos de login.
 - Verificar la sesión en CADA página, ruta de API y server action del panel, no solo en proxy.ts.
 - Validar todo lo que entra con Zod. Usar siempre Prisma, nunca SQL armado a mano.
 - Imágenes: solo JPG, PNG o WebP. Se achican en el navegador antes de subirlas; el servidor chequea tipo real y tamaño máximo. Al borrar o cambiar una, se borra la anterior de Blob.
-- Links externos: validar el host exacto de cada sitio (Drive, FlipHTML5, Instagram, etc.) y exigir https.
+- Links externos: siempre https, y el host exacto cuando el sitio es conocido (Drive, FlipHTML5, Instagram, etc.). Entradas, noticias y sitio web aceptan cualquier https.
+- Optimizador de imágenes (next.config): solo el host de nuestro Blob y sin parámetros. Sin BLOB_READ_WRITE_TOKEN, el build falla a propósito.
 - Secretos solo en variables de entorno; .env.local en .gitignore.
-- Headers de seguridad en next.config (CSP, X-Frame-Options, etc.).
+- Headers de seguridad en next.config (CSP, X-Frame-Options, etc.); /admin lleva noindex.
 - Dependencias actualizadas, revisadas con npm audit.
 - Mensajes de error genéricos al público, sin detalles internos.
 
 ## Pendientes
 - Limpiar de Blob las imágenes que quedan sueltas cuando se abandona un formulario sin guardar.
 - Probar el panel desde el celular cuando esté publicado (por http en la red local no se puede entrar: la cookie de sesión es secure).
+- Opcional: que "Cerrar sesión" anule la sesión en el servidor (tabla de sesiones, lleva migración). Hoy borra la cookie de ese navegador; una copia serviría hasta 8 horas. Cambiar la contraseña ya cierra todas las sesiones.
 
 ## Variables de entorno
 - SUBTERRANEO_DB_DATABASE_URL: conexión de la app (con pooler)

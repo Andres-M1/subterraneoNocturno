@@ -2,9 +2,12 @@
 
 import { obtenerIp, registrarIntento } from "@/lib/limite-login";
 import {
+  CLAVE_LIMITE_DIARIO_CONTACTO,
   claveLimiteContacto,
   guardarMensaje,
+  MAXIMO_MENSAJES_POR_DIA,
   MAXIMO_MENSAJES_POR_VISITANTE,
+  VENTANA_DIARIA_MILISEGUNDOS,
   VENTANA_MENSAJES_MILISEGUNDOS,
 } from "@/lib/mensajes";
 import {
@@ -71,6 +74,20 @@ export async function enviarMensaje(
       return {
         error:
           "Ya nos mandaste varios mensajes en poco tiempo. ¡Gracias! Probá de nuevo más tarde: lo que escribiste sigue acá.",
+      };
+    }
+
+    // Va después del límite por visitante: lo que ese límite rechaza no gasta
+    // el tope general.
+    const dentroDelTopeDiario = await registrarIntento(
+      CLAVE_LIMITE_DIARIO_CONTACTO,
+      MAXIMO_MENSAJES_POR_DIA,
+      VENTANA_DIARIA_MILISEGUNDOS,
+    );
+    if (!dentroDelTopeDiario) {
+      return {
+        error:
+          "Hoy recibimos muchos mensajes y no podemos tomar más por acá. Escribinos por Instagram o probá mañana: lo que escribiste sigue acá.",
       };
     }
 

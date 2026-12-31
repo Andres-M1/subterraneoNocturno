@@ -39,8 +39,11 @@ if (guardar && !/^[\w.-]{3,100}$/.test(usuario)) {
   salirConError("Usá 3 caracteres o más: letras sin tilde, números, . _ o -");
 }
 
+console.log("Contraseña: 16 caracteres o más. Lo más fácil es usar varias palabras sueltas.");
 const clave = await preguntar("Contraseña nueva (no se ve al escribir): ");
-if (clave.length < 12) salirConError("Usá al menos 12 caracteres.");
+if (clave.length < 16) {
+  salirConError("Usá al menos 16 caracteres. Por ejemplo, 4 o 5 palabras que no tengan relación entre sí.");
+}
 if (Buffer.byteLength(clave) > 72) salirConError("Usá como máximo 72 bytes.");
 if ((await preguntar("Repetila: ")) !== clave) {
   salirConError("Las contraseñas no coinciden.");

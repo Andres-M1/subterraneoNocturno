@@ -23,6 +23,12 @@ export function claveLimiteContacto(ip: string) {
   return `contacto:${ip}`;
 }
 
+// Tope general, entre todos los visitantes, para que no llenen la base. El día
+// son 24 horas desde el primer mensaje que se cuenta.
+export const MAXIMO_MENSAJES_POR_DIA = 100;
+export const VENTANA_DIARIA_MILISEGUNDOS = 24 * 60 * 60 * 1000;
+export const CLAVE_LIMITE_DIARIO_CONTACTO = "contacto:total";
+
 // Comienzo del mensaje para la lista del panel, en una sola línea.
 export function comienzoDelMensaje(texto: string, largo = 140) {
   const enUnaLinea = texto.replace(/\s+/g, " ").trim();
