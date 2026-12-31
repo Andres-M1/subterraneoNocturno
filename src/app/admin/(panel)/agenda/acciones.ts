@@ -6,7 +6,12 @@ import { ETIQUETA_AGENDA } from "@/lib/agenda";
 import { exigirAdmin } from "@/lib/auth";
 import { borrarArchivos, verificarArchivoSubido } from "@/lib/blob";
 import { db } from "@/lib/db";
-import { esquemaIdNumero, esquemaRecital, LARGO_MAXIMO_TITULAR } from "@/lib/validaciones";
+import {
+  esquemaIdNumero,
+  esquemaRecital,
+  LARGO_MAXIMO_CONTACTO_COMPROBANTE,
+  LARGO_MAXIMO_TITULAR,
+} from "@/lib/validaciones";
 
 export type EstadoFormularioRecital = {
   error?: string;
@@ -52,6 +57,7 @@ async function guardarRecital(
     linkEntradas: formulario.get("linkEntradas") ?? "",
     aliasTransferencia: formulario.get("aliasTransferencia") ?? "",
     titularTransferencia: formulario.get("titularTransferencia") ?? "",
+    contactoComprobante: formulario.get("contactoComprobante") ?? "",
   });
   if (!datos.success) {
     const camposConError = new Set(datos.error.issues.map((problema) => problema.path[0]));
@@ -61,10 +67,28 @@ async function guardarRecital(
           "Revisá el link de entradas: tiene que empezar con https://. Si no hay, dejalo vacío.",
       };
     }
-    if (datos.error.issues.some((problema) => problema.message === "faltaAlias")) {
+    // Campos completos que no sirven sin el alias.
+    const camposSinAlias = new Set(
+      datos.error.issues
+        .filter((problema) => problema.message === "faltaAlias")
+        .map((problema) => problema.path[0]),
+    );
+    if (camposSinAlias.size > 1) {
+      return {
+        error:
+          "Pusiste a nombre de quién está y a quién mandar el comprobante, pero falta el alias. Completalo o borrá esos dos datos.",
+      };
+    }
+    if (camposSinAlias.has("titularTransferencia")) {
       return {
         error:
           "Pusiste a nombre de quién está, pero falta el alias. Completalo o borrá el nombre.",
+      };
+    }
+    if (camposSinAlias.has("contactoComprobante")) {
+      return {
+        error:
+          "Pusiste a quién mandar el comprobante, pero falta el alias. Completalo o borrá ese dato.",
       };
     }
     if (camposConError.has("aliasTransferencia")) {
@@ -76,6 +100,11 @@ async function guardarRecital(
     if (camposConError.has("titularTransferencia")) {
       return {
         error: `El nombre de la persona que recibe la transferencia es muy largo: puede tener hasta ${LARGO_MAXIMO_TITULAR} letras.`,
+      };
+    }
+    if (camposConError.has("contactoComprobante")) {
+      return {
+        error: `A quién mandar el comprobante es muy largo: puede tener hasta ${LARGO_MAXIMO_CONTACTO_COMPROBANTE} letras.`,
       };
     }
     if (camposConError.has("hora")) {
@@ -93,6 +122,7 @@ async function guardarRecital(
     linkEntradas,
     aliasTransferencia,
     titularTransferencia,
+    contactoComprobante,
   } = datos.data;
 
   try {
@@ -124,6 +154,7 @@ async function guardarRecital(
       linkEntradas,
       aliasTransferencia,
       titularTransferencia,
+      contactoComprobante,
     };
     if (recitalActual) {
       await db.recital.update({ where: { id: recitalActual.id }, data: datosRecital });

@@ -134,6 +134,28 @@ const esquemaHoraOpcional = z
 const ALIAS_CBU_O_CVU = /^(?:[A-Za-z0-9.-]{6,20}|[0-9]{22})$/;
 
 export const LARGO_MAXIMO_TITULAR = 100;
+export const LARGO_MAXIMO_CONTACTO_COMPROBANTE = 100;
+
+// Al pegar un celular (por ejemplo, desde WhatsApp) pueden venir caracteres
+// invisibles o saltos de línea: los invisibles se quitan, y los saltos y
+// espacios seguidos quedan como un solo espacio.
+function limpiarTextoPegado(texto: string) {
+  return texto
+    .replace(/[\t\n\v\f\r\u0085\u2028\u2029]/g, " ")
+    .replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Usuario de Instagram: 1 a 30 letras sin tildes, números, puntos o guiones
+// bajos, sin punto al principio o al final ni dos seguidos.
+const USUARIO_INSTAGRAM = /^@((?!\.)(?!.*\.\.)[A-Za-z0-9._]{1,30}(?<!\.))$/;
+
+// Link al perfil si el texto es solamente "@usuario"; si no, null.
+export function linkPerfilInstagram(texto: string) {
+  const usuario = USUARIO_INSTAGRAM.exec(texto)?.[1];
+  return usuario ? `https://www.instagram.com/${usuario}/` : null;
+}
 
 export const esquemaRecital = z
   .object({
@@ -156,11 +178,20 @@ export const esquemaRecital = z
       .trim()
       .max(LARGO_MAXIMO_TITULAR)
       .transform((texto) => texto || null),
+    contactoComprobante: z
+      .string()
+      .transform(limpiarTextoPegado)
+      .refine((texto) => texto.length <= LARGO_MAXIMO_CONTACTO_COMPROBANTE)
+      .transform((texto) => texto || null),
   })
-  // El nombre solo no sirve para transferir.
+  // El nombre o el contacto solos no sirven para transferir.
   .refine((recital) => !recital.titularTransferencia || recital.aliasTransferencia, {
     message: "faltaAlias",
-    path: ["aliasTransferencia"],
+    path: ["titularTransferencia"],
+  })
+  .refine((recital) => !recital.contactoComprobante || recital.aliasTransferencia, {
+    message: "faltaAlias",
+    path: ["contactoComprobante"],
   });
 
 // Link opcional a un sitio puntual, validando el host exacto (o sus

@@ -25,6 +25,7 @@ export async function obtenerRecitales() {
       linkEntradas: true,
       aliasTransferencia: true,
       titularTransferencia: true,
+      contactoComprobante: true,
     },
   });
 }

@@ -46,6 +46,8 @@ model Recital {
   // Alias, CBU o CVU para pagar la entrada por transferencia, y a nombre de quién está.
   aliasTransferencia   String?
   titularTransferencia String?
+  // A quién mandar el comprobante: texto libre (celular, @usuario, con o sin nombre).
+  contactoComprobante  String?
   creadoEn             DateTime @default(now())
 
   @@index([fecha])

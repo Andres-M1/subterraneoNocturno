@@ -34,6 +34,7 @@ async function ContenidoEditarRecital({ params }: PageProps<"/admin/agenda/[id]/
             linkEntradas: recital.linkEntradas,
             aliasTransferencia: recital.aliasTransferencia,
             titularTransferencia: recital.titularTransferencia,
+            contactoComprobante: recital.contactoComprobante,
           }}
         />
       </TarjetaFormulario>

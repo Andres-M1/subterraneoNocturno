@@ -1,10 +1,34 @@
 import type { RecitalPublico } from "@/lib/agenda";
 import { partesDeFechaRecital } from "@/lib/fechas";
+import { linkPerfilInstagram } from "@/lib/validaciones";
 import { BotonCopiarAlias } from "./boton-copiar-alias";
 import { estiloBotonPrincipal, estiloTarjeta } from "./estilos";
 import { ImagenAmpliable } from "./imagen-ampliable";
 
 type Props = { recital: RecitalPublico; pasado?: boolean };
+
+// Un "@usuario" solo es un link a Instagram; lo demás, texto para copiar.
+function ContactoComprobante({ contacto }: { contacto: string }) {
+  const linkPerfil = linkPerfilInstagram(contacto);
+  return (
+    <p className="wrap-anywhere text-texto">
+      Enviá el comprobante a:{" "}
+      {linkPerfil ? (
+        <a
+          href={linkPerfil}
+          target="_blank"
+          rel="noopener noreferrer"
+          translate="no"
+          className="inline-block max-w-full py-1 font-bold text-acento-texto underline underline-offset-4"
+        >
+          {contacto}
+        </a>
+      ) : (
+        <span className="font-bold select-text">{contacto}</span>
+      )}
+    </p>
+  );
+}
 
 export function TarjetaRecital({ recital, pasado = false }: Props) {
   const { diaSemana, diaMes, anio } = partesDeFechaRecital(recital.fecha);
@@ -49,6 +73,9 @@ export function TarjetaRecital({ recital, pasado = false }: Props) {
                 <p className="break-words text-apagado">A nombre de {recital.titularTransferencia}</p>
               )}
             </BotonCopiarAlias>
+            {recital.contactoComprobante && (
+              <ContactoComprobante contacto={recital.contactoComprobante} />
+            )}
           </div>
         )}
       </div>

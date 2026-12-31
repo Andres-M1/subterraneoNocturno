@@ -32,6 +32,7 @@ type ValoresIniciales = {
   linkEntradas: string | null;
   aliasTransferencia: string | null;
   titularTransferencia: string | null;
+  contactoComprobante: string | null;
 };
 
 type Props = {
@@ -222,6 +223,24 @@ export function FormularioRecital({ accion, valoresIniciales, textoBoton }: Prop
           maxLength={100}
           autoComplete="off"
           aria-describedby="ayuda-titular"
+          className={estiloCampo}
+        />
+      </label>
+
+      <label className={estiloEtiqueta}>
+        <span>A quién mandar el comprobante <span className={estiloAyuda}>(opcional)</span></span>
+        <span id="ayuda-comprobante" className={estiloAyuda}>
+          Un celular o un usuario de Instagram. Si querés, sumá el nombre. Por ejemplo: Juan, 221
+          555-1234, o @usuario
+        </span>
+        {/* El límite real (100) lo pone el servidor después de limpiar el texto:
+            acá hay margen para no cortar un texto pegado con invisibles. */}
+        <input
+          name="contactoComprobante"
+          defaultValue={valoresIniciales?.contactoComprobante ?? ""}
+          maxLength={300}
+          autoComplete="off"
+          aria-describedby="ayuda-comprobante"
           className={estiloCampo}
         />
       </label>
