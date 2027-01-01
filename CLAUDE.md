@@ -10,7 +10,8 @@
 - No hagas commit hasta que yo pruebe. Nada pasa a main sin mi OK. El push lo hago yo.
 - Local usa una base de PRUEBA (.env.local, host ep-wild-dream-blys8w0l), separada de la real de la web publicada (ep-falling-sun-blljfyyk). No usar .env.produccion ni tocar la base real sin mi OK.
 - Las migraciones solo agregan cosas, y me mostrás el SQL antes de aplicarlas. Antes de cada una, comprobar el host de SUBTERRANEO_DB_DATABASE_URL_UNPOOLED (mostrando solo el host). Van primero a la de prueba; a la real, antes de publicar el código que las necesita.
-- Las imágenes de Blob SÍ se comparten con la web publicada: desde local no borrar ni cambiar la imagen de contenido copiado de la base real (se borraría también de la web). Probar con registros e imágenes nuevos.
+- Local usa también un Blob de PRUEBA (subterraneo-pruebas, store 2cgiNr7UMB1wht7q), separado del de la web publicada (subterraneo-archivos, store kzumdgwpg68nlbgm). Ya no se comparten imágenes: lo que se sube, cambia o borra en local no toca la web. Del Blob de la web solo se puede leer, por su dirección pública. Si se copia contenido de la base real a la de prueba, copiar también sus imágenes al Blob de prueba y cambiar su dirección.
+- No usar `vercel env pull` sobre .env.local: volvería a poner la base y el Blob reales. En .env.local van solo los datos de prueba, sin variables de la base real.
 
 # Proyecto: Subterráneo Nocturno
 
@@ -76,7 +77,7 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
 ## Tests
 - Correr `npm run test:todo` después de cada cambio. Si un test encuentra un error del sitio, mostrármelo: no arreglarlo sin avisar ni cambiar el test para que pase.
 - Los del navegador usan solo la base de PRUEBA y nunca la web publicada. Antes del build y antes de abrir el servidor se comprueban todas las protecciones; si falta una, cortan.
-- Blob: token falso con el id de store real, BLOB_STORE_ID vacío, VERCEL_OIDC_TOKEN inventado y la API a un puerto cerrado. Hacen falta todas: la librería usa OIDC + BLOB_STORE_ID antes que el token. El resto de .env.local llega vacío al servidor, salvo la dirección de la base.
+- Blob: token falso con el id del store de PRUEBA (si es el de la web, cortan), BLOB_STORE_ID vacío, VERCEL_OIDC_TOKEN inventado y la API a un puerto cerrado. Hacen falta todas: la librería usa OIDC + BLOB_STORE_ID antes que el token. El resto de .env.local llega vacío al servidor, salvo la dirección de la base.
 - No probar subir imágenes ni borrar desde el panel.
 - Lo que crean lleva "[TEST]" al comienzo del título o nombre (en las reseñas, de la banda), y se borra al empezar y al terminar: no usar esa marca en contenido propio. Un dato nuevo se crea y se limpia en apoyo/base.ts.
 - Antes del build se crean una noticia, una banda, una reseña, un ilustrador y una nota "[TEST]", para probar todas las páginas de detalle (en celular, a 320, 360 y 412 px). La de un número usa el que haya en la base de prueba: tiene que haber al menos uno.
@@ -85,7 +86,7 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
 - `npm run test:web` reemplaza el build local (.next): antes de `npm start`, volver a correr `npm run build`.
 - GitHub Actions (.github/workflows/tests.yml): corre TypeScript y `test:todo` en cada push a test, o a mano (el botón aparece cuando el archivo está también en main). De a una corrida por vez, sin cancelar la que está en marcha, para que llegue a borrar los [TEST].
   - **No correr `test:web` ni `test:todo` en la compu mientras corre en GitHub**: comparten la base de prueba, y una corrida borraría los [TEST] de la otra.
-  - Único secreto: SUBTERRANEO_TEST_DATABASE_URL, la dirección de la base de PRUEBA. Con él se crea .env.local durante la corrida, con un token de Blob inventado. No agregar otros secretos, ni el token real de Blob, ni nada de la base real.
+  - Único secreto: SUBTERRANEO_TEST_DATABASE_URL, la dirección de la base de PRUEBA. Con él se crea .env.local durante la corrida, con un token de Blob inventado (lleva el id del store de prueba, que es público). No agregar otros secretos, ni el token real de Blob, ni nada de la base real.
   - El repo es público: nunca usar pull_request ni pull_request_target, ni subir reportes, capturas o trazas. El resultado se lee en el registro, que no tiene que mostrar secretos.
   - Permisos: solo contents: read. Acciones oficiales, fijadas por su commit completo.
 

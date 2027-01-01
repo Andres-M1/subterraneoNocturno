@@ -52,6 +52,13 @@ describe("credenciales de los tests del navegador", () => {
     expect(() => comprobarProtecciones({ ...variables, [nombre]: REALES[nombre] }, REALES)).toThrow("Tests frenados");
     expect(() => comprobarProtecciones({ ...variables, [nombre]: undefined }, REALES)).toThrow("Tests frenados");
   });
+  it.each(["kzumdgwpg68nlbgm", "KzumdGwpg68NlbGm"])("corta si el store de Blob es el de la web (%s)", (store) => {
+    const conStoreDeLaWeb = { ...REALES, BLOB_READ_WRITE_TOKEN: `vercel_blob_rw_${store}_secretoReal` };
+    const { variables } = crearEntorno(conStoreDeLaWeb);
+    expect(() => comprobarProtecciones(variables, conStoreDeLaWeb)).toThrow(
+      "Tests frenados: falta una protección (store de Blob distinto del de la web).",
+    );
+  });
   it.each(["VERCEL_BLOB_API_URL", "VERCEL_OIDC_TOKEN_FILE", "NEXT_PUBLIC_VERCEL_BLOB_API_URL"])(
     "corta si cambia %s",
     (nombre) => {

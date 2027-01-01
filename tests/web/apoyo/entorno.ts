@@ -21,6 +21,9 @@ const ARCHIVOS_ENV = [".env", ".env.local", ".env.production", ".env.production.
 // La conexión con pooler o la directa, siempre de la base de PRUEBA.
 const HOST_BASE_DE_PRUEBA = /^ep-wild-dream-blys8w0l(-pooler)?\.[a-z0-9.-]+\.neon\.tech$/;
 
+// Id del store de Blob de la web publicada (es público): los tests nunca lo usan.
+const STORE_DE_LA_WEB = "kzumdgwpg68nlbgm";
+
 export function comprobarBaseDePrueba(variables: Variables = process.env) {
   let url: URL;
   try {
@@ -55,7 +58,7 @@ export function crearEntorno(reales: Variables) {
     ADMIN_USER: `admin-${randomBytes(4).toString("hex")}`,
     ADMIN_PASSWORD_HASH: Buffer.from(hashSync(clave, 10)).toString("base64"),
     SESSION_SECRET: randomBytes(32).toString("hex"),
-    // Mismo store que el real, para ver las imágenes, con un secreto inventado.
+    // Mismo store que el de .env.local (el de prueba), para ver las imágenes, con un secreto inventado.
     BLOB_READ_WRITE_TOKEN: `vercel_blob_rw_${idDelStore(reales.BLOB_READ_WRITE_TOKEN)}_${MARCA_FALSO}${randomBytes(12).toString("hex")}`,
     // La librería de Blob prefiere OIDC + BLOB_STORE_ID antes que el token:
     // sin store no los usa, y con un OIDC inventado y vigente no pide otro.
@@ -81,9 +84,10 @@ export function comprobarProtecciones(variables: Variables, reales: Variables) {
       Boolean(token?.split("_")[4]?.startsWith(MARCA_FALSO)) && token !== reales.BLOB_READ_WRITE_TOKEN,
     ],
     [
-      "mismo store de Blob que el real",
+      "mismo store de Blob que el de .env.local",
       Boolean(idDelStore(token)) && idDelStore(token) === idDelStore(reales.BLOB_READ_WRITE_TOKEN),
     ],
+    ["store de Blob distinto del de la web", idDelStore(token)?.toLowerCase() !== STORE_DE_LA_WEB],
     ["BLOB_STORE_ID vacío", variables.BLOB_STORE_ID === ""],
     ["VERCEL_OIDC_TOKEN inventado", Boolean(variables.VERCEL_OIDC_TOKEN?.endsWith(`.${MARCA_FALSO}`))],
     ["VERCEL_OIDC_TOKEN_FILE vacío", variables.VERCEL_OIDC_TOKEN_FILE === ""],

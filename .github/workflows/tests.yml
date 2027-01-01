@@ -57,8 +57,8 @@ jobs:
         shell: node {0}
         env:
           DIRECCION_BASE: ${{ secrets.SUBTERRANEO_TEST_DATABASE_URL }}
-          # El id del store es público (está en la dirección de las imágenes); el secreto es inventado.
-          TOKEN_BLOB_INVENTADO: vercel_blob_rw_kzumdgwpg68nlbgm_inventado
+          # Store de PRUEBA. Su id es público (está en la dirección de las imágenes); el secreto es inventado.
+          TOKEN_BLOB_INVENTADO: vercel_blob_rw_2cgiNr7UMB1wht7q_inventado
         run: |
           const { writeFileSync } = require("node:fs");
           let url;
