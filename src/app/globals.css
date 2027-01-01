@@ -154,6 +154,10 @@ html {
 .fondo-gastado {
   position: relative;
   isolation: isolate;
+  /* Recorta lo decorativo que sobresale a los costados (.resplandor), para que no
+     ensanche la página. "clip" y no "hidden": hidden rompería lo que queda fijo al
+     desplazarse (el encabezado del celular). */
+  overflow-x: clip;
 }
 .fondo-gastado::before {
   content: "";

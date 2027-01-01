@@ -23,6 +23,7 @@ El panel lo usa una persona sin conocimientos técnicos: textos simples y sin pa
 - Postgres en Neon + Prisma (cliente generado en src/generated)
 - Vercel Blob para las imágenes; los PDF viven en Google Drive
 - Zod, login admin propio, deploy en Vercel
+- Tests: Vitest (reglas) y Playwright con Chromium (navegador)
 
 ## Estructura
 ```
@@ -53,6 +54,11 @@ src/
     existe-registro.ts    # Lo usa proxy.ts: Next manda el 200 antes de que la página llegue a notFound()
     db.ts, auth.ts
   proxy.ts                # Primera barrera para /admin y 404 de los registros borrados
+tests/reglas/             # Vitest: validaciones, fechas, textos, sesión y protecciones. Sin base ni internet
+tests/web/                # Playwright: secciones, acceso, agenda y contacto
+  apoyo/entorno.ts        # Credenciales inventadas y comprobación de las protecciones
+  apoyo/arranque.ts       # Comprueba, limpia, hace el build, abre el sitio en el 3100 y limpia al final
+  apoyo/base.ts           # Única puerta de los tests a la base (comprueba el host en cada uso)
 scripts/copiar-pdfjs.mjs  # Copia worker y decodificadores de pdf.js a public/pdfjs (postinstall)
 prisma/schema.prisma
 docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia-estilo.jpeg es la anterior, en rojo)
@@ -62,6 +68,20 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
 - `npm run dev`: desarrollo. `npm run build`: build de producción.
 - `npm run credenciales -- --guardar`: usuario y contraseña nuevos en .env.local (en Vercel se cargan a mano, y después se vuelve a publicar).
 - `npx prisma migrate deploy`: aplica las migraciones a la base de .env.local, que es la de prueba. Solo con mi OK al SQL y después de comprobar el host. No usar `migrate dev` ni `migrate reset`: pueden borrar datos.
+
+- `npm test`: reglas (segundos). `npm run test:web`: navegador (un par de minutos). `npm run test:todo`: los dos. `npm run build` no los corre.
+- Chromium de los tests, en una computadora nueva: `npx playwright install chromium`.
+
+## Tests
+- Correr `npm run test:todo` después de cada cambio. Si un test encuentra un error del sitio, mostrármelo: no arreglarlo sin avisar ni cambiar el test para que pase.
+- Los del navegador usan solo la base de PRUEBA y nunca la web publicada. Antes del build y antes de abrir el servidor se comprueban todas las protecciones; si falta una, cortan.
+- Blob: token falso con el id de store real, BLOB_STORE_ID vacío, VERCEL_OIDC_TOKEN inventado y la API a un puerto cerrado. Hacen falta todas: la librería usa OIDC + BLOB_STORE_ID antes que el token. El resto de .env.local llega vacío al servidor, salvo la dirección de la base.
+- No probar subir imágenes ni borrar desde el panel.
+- Lo que crean lleva "[TEST]" al comienzo del título o nombre (en las reseñas, de la banda), y se borra al empezar y al terminar: no usar esa marca en contenido propio. Un dato nuevo se crea y se limpia en apoyo/base.ts.
+- Antes del build se crean una noticia, una banda, una reseña, un ilustrador y una nota "[TEST]", para probar todas las páginas de detalle (en celular, a 320, 360 y 412 px). La de un número usa el que haya en la base de prueba: tiene que haber al menos uno.
+- Las imágenes de prueba son direcciones inventadas ("prueba-inexistente"): su 404 es el único error que se tolera.
+- Además del ancho de la página, se controla que ningún texto, imagen o botón quede cortado: .fondo-gastado recorta lo que sobresale, y el ancho solo no lo mostraría.
+- `npm run test:web` reemplaza el build local (.next): antes de `npm start`, volver a correr `npm run build`.
 
 ## Datos
 - `Numero`: titulo, numero, fecha, descripcion, portadaUrl, linkCarpetaDrive (PDF o carpeta de Drive; obligatorio en el formulario, opcional en la base), linkFlipbook (opcional, FlipHTML5).
@@ -90,6 +110,7 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
 - Estilo con moderación y liviano: bordes finos y un poco gastados, papel gastado (ruido SVG de 1 KB), cintas (`.cinta`) y un símbolo SVG propio (simbolo-ritual.tsx). Nada de `blur` pesado.
 - Logo: public/logo-turquesa.png, logo-rojo.png y logo-naranja.png, según el tema (barra lateral, menú del celular y login). En el encabezado del celular va el nombre en letras, porque el logo chico no se lee. Ícono de la pestaña: la calavera del subte en el color del tema (public/icono-<tema>.ico y .png); lo pone generateMetadata en src/app/layout.tsx. No poner icon.png ni favicon.ico en src/app: Next los agregaría siempre. public/favicon.ico es una copia fija en turquesa, sin enlazar, para quien pide esa dirección directamente.
 - Fondo: public/fondo-1.webp (fondo-1-rojo.webp y fondo-1-naranja.webp en los otros temas), la única imagen decorativa. El visitante baja solo la del tema en uso. Va detrás del último número, oscurecida del lado del texto, y muy tenue y fija detrás de todo el sitio solo en computadora (el celular no la baja). El panel no la lleva.
+- `.fondo-gastado` (marco del sitio, el panel y el login) lleva `overflow-x: clip` para que lo decorativo que sobresale, como `.resplandor`, no ensanche la página. No cambiarlo por `hidden`: rompería el encabezado fijo del celular.
 - Barras de desplazamiento finas, oscuras y con el acento tenue en todo el sitio (globals.css); solo aparecen si el contenido no entra.
 - Barra lateral fija de cerca del 20 % (`--ancho-barra`) en computadora; en pantallas bajas (`pantalla-baja`, hasta 56rem de alto) se achican el logo y los espacios; en el celular, el mismo contenido en un panel que se desliza. Lleva logo, menú con íconos, Instagram (solo si el link está cargado) y un link chico "Admin".
 - Inicio: el último número de protagonista (portada a la izquierda, hasta el 60 % del ancho: si es horizontal, el texto va abajo y se ve el subte a la derecha; si es vertical, el texto va al lado) y al lado la Agenda en carrusel: un flyer grande por vez con sus datos debajo, desde el más próximo; solo recitales vigentes (el del día hasta que termina el día en Argentina). Flechas en círculo oscuro con borde turquesa (vuelven al primero), deslizar el dedo (sin abrir el link; lo vertical sigue desplazando la página) y teclado; indicador "1 / 5" con botón de pausa y reproducir. Avanza solo cada 4 s; se pausa con el mouse encima, con el foco del teclado adentro, con el dedo apoyado y si la pestaña o el carrusel no se ven. Si la persona lo maneja, deja de avanzar solo (el botón lo vuelve a encender). El lector de pantalla anuncia solo los cambios de la persona. Con uno solo, sin flechas, indicador ni avance. Sin saltos de altura (todos apilados en la misma celda); los ocultos no se enfocan ni se leen, y su flyer se descarga al mostrarse. Con "reducir movimiento", sin animación y sin avance automático. Últimas ediciones (4 portadas en una fila) y Sobre el zine van a todo el ancho. Abajo, bloques chicos con hasta 4 miniaturas y "Ver todas": últimas ediciones, reseñas, bandas, Arte Ilustrado y Sobre el zine. "Notas recientes" y "Noticias destacadas" (3: primero las destacadas, de más nueva a más vieja, y se completa con las últimas) van en una fila propia: media fila cada una en computadora, con el mismo alto; en el celular, una debajo de la otra; si falta una, la otra ocupa todo el ancho. Con un solo elemento, imagen grande a un lado y datos al otro; con dos, ocupan todo el ancho. Un bloque sin contenido no aparece y los demás se estiran (flex-wrap) para no dejar huecos. Pie de una sola línea.

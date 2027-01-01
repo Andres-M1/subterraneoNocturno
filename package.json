@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "postinstall": "prisma generate && node scripts/copiar-pdfjs.mjs",
-    "credenciales": "node scripts/generar-credenciales.mjs"
+    "credenciales": "node scripts/generar-credenciales.mjs",
+    "test": "vitest run",
+    "test:web": "playwright test",
+    "test:todo": "npm test && npm run test:web"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -21,13 +24,15 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "4.1.12"
   },
   "overrides": {
     "effect": "3.22.1"
