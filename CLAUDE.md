@@ -59,6 +59,7 @@ tests/web/                # Playwright: secciones, acceso, agenda y contacto
   apoyo/entorno.ts        # Credenciales inventadas y comprobación de las protecciones
   apoyo/arranque.ts       # Comprueba, limpia, hace el build, abre el sitio en el 3100 y limpia al final
   apoyo/base.ts           # Única puerta de los tests a la base (comprueba el host en cada uso)
+.github/workflows/tests.yml  # Corre los tests en GitHub al subir a la rama test
 scripts/copiar-pdfjs.mjs  # Copia worker y decodificadores de pdf.js a public/pdfjs (postinstall)
 prisma/schema.prisma
 docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia-estilo.jpeg es la anterior, en rojo)
@@ -82,6 +83,11 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
 - Las imágenes de prueba son direcciones inventadas ("prueba-inexistente"): su 404 es el único error que se tolera.
 - Además del ancho de la página, se controla que ningún texto, imagen o botón quede cortado: .fondo-gastado recorta lo que sobresale, y el ancho solo no lo mostraría.
 - `npm run test:web` reemplaza el build local (.next): antes de `npm start`, volver a correr `npm run build`.
+- GitHub Actions (.github/workflows/tests.yml): corre TypeScript y `test:todo` en cada push a test, o a mano (el botón aparece cuando el archivo está también en main). De a una corrida por vez, sin cancelar la que está en marcha, para que llegue a borrar los [TEST].
+  - **No correr `test:web` ni `test:todo` en la compu mientras corre en GitHub**: comparten la base de prueba, y una corrida borraría los [TEST] de la otra.
+  - Único secreto: SUBTERRANEO_TEST_DATABASE_URL, la dirección de la base de PRUEBA. Con él se crea .env.local durante la corrida, con un token de Blob inventado. No agregar otros secretos, ni el token real de Blob, ni nada de la base real.
+  - El repo es público: nunca usar pull_request ni pull_request_target, ni subir reportes, capturas o trazas. El resultado se lee en el registro, que no tiene que mostrar secretos.
+  - Permisos: solo contents: read. Acciones oficiales, fijadas por su commit completo.
 
 ## Datos
 - `Numero`: titulo, numero, fecha, descripcion, portadaUrl, linkCarpetaDrive (PDF o carpeta de Drive; obligatorio en el formulario, opcional en la base), linkFlipbook (opcional, FlipHTML5).

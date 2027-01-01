@@ -1,0 +1,90 @@
+name: Tests
+
+# Corre todos los tests al subir a la rama test, o a mano.
+# Nunca con pull_request ni pull_request_target: el repo es público y un
+# extraño podría correr su código con acceso a la base de prueba.
+on:
+  push:
+    branches: [test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# De a una por vez, porque comparten la base de prueba. La que está en marcha
+# no se cancela: tiene que llegar a borrar los [TEST].
+concurrency:
+  group: base-de-prueba
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    # A mano se puede elegir otra rama: solo vale test.
+    if: github.ref == 'refs/heads/test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Comprobar que esté el secreto
+        env:
+          # Solo "true" o "false": el valor no llega a este paso.
+          HAY_SECRETO: ${{ secrets.SUBTERRANEO_TEST_DATABASE_URL != '' }}
+        run: |
+          if [ "$HAY_SECRETO" != "true" ]; then
+            echo "::error::Falta el secreto SUBTERRANEO_TEST_DATABASE_URL (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Bajar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      # Va después de instalar, para que los scripts de instalación de las
+      # dependencias no puedan leerlo.
+      - name: Crear .env.local
+        shell: node {0}
+        env:
+          DIRECCION_BASE: ${{ secrets.SUBTERRANEO_TEST_DATABASE_URL }}
+          # El id del store es público (está en la dirección de las imágenes); el secreto es inventado.
+          TOKEN_BLOB_INVENTADO: vercel_blob_rw_kzumdgwpg68nlbgm_inventado
+        run: |
+          const { writeFileSync } = require("node:fs");
+          let url;
+          try {
+            url = new URL(process.env.DIRECCION_BASE.trim());
+          } catch {
+            // Sin el detalle del error, que incluye el valor.
+            console.log("::error::SUBTERRANEO_TEST_DATABASE_URL no es una dirección válida.");
+            process.exit(1);
+          }
+          // GitHub tapa el secreto entero en el registro: así tapa también sus partes.
+          for (const parte of [url.href, url.hostname, url.username, url.password, decodeURIComponent(url.password)]) {
+            if (parte) console.log(`::add-mask::${parte}`);
+          }
+          const lineas = [
+            `SUBTERRANEO_DB_DATABASE_URL='${url.href}'`,
+            `BLOB_READ_WRITE_TOKEN='${process.env.TOKEN_BLOB_INVENTADO}'`,
+          ];
+          writeFileSync(".env.local", lineas.join("\n") + "\n", { mode: 0o600 });
+
+      # Los tipos de las páginas los genera Next: sin ellos, TypeScript falla.
+      - name: TypeScript
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+
+      # Comprueba que sea la base de PRUEBA y todas las protecciones antes de empezar.
+      - name: Tests
+        run: npm run test:todo
