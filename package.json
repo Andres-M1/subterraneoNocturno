@@ -8,6 +8,7 @@
     "start": "next start",
     "postinstall": "prisma generate && node scripts/copiar-pdfjs.mjs",
     "credenciales": "node scripts/generar-credenciales.mjs",
+    "respaldo": "node scripts/respaldo.mjs",
     "test": "vitest run",
     "test:web": "playwright test",
     "test:todo": "npm test && npm run test:web"
@@ -29,7 +30,9 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "pg": "8.23.1",
     "prisma": "7.10.1",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "4.1.12"

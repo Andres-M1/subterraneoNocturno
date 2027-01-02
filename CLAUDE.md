@@ -62,6 +62,7 @@ tests/web/                # Playwright: secciones, acceso, agenda y contacto
   apoyo/base.ts           # Única puerta de los tests a la base (comprueba el host en cada uso)
 .github/workflows/tests.yml  # Corre los tests en GitHub al subir a la rama test
 scripts/copiar-pdfjs.mjs  # Copia worker y decodificadores de pdf.js a public/pdfjs (postinstall)
+scripts/respaldo.mjs, respaldo-reglas.mjs  # Copia de la web publicada (npm run respaldo)
 prisma/schema.prisma
 docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia-estilo.jpeg es la anterior, en rojo)
 ```
@@ -71,6 +72,7 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
 - `npm run credenciales -- --guardar`: usuario y contraseña nuevos en .env.local (en Vercel se cargan a mano, y después se vuelve a publicar).
 - `npx prisma migrate deploy`: aplica las migraciones a la base de .env.local, que es la de prueba. Solo con mi OK al SQL y después de comprobar el host. No usar `migrate dev` ni `migrate reset`: pueden borrar datos.
 
+- `npm run respaldo`: copia de la web publicada en esta compu (ver Respaldos).
 - `npm test`: reglas (segundos). `npm run test:web`: navegador (un par de minutos). `npm run test:todo`: los dos. `npm run build` no los corre.
 - Chromium de los tests, en una computadora nueva: `npx playwright install chromium`.
 
@@ -89,6 +91,16 @@ docs/referencia-inicio-turquesa.jpeg  # Referencia de diseño actual (referencia
   - Único secreto: SUBTERRANEO_TEST_DATABASE_URL, la dirección de la base de PRUEBA. Con él se crea .env.local durante la corrida, con un token de Blob inventado (lleva el id del store de prueba, que es público). No agregar otros secretos, ni el token real de Blob, ni nada de la base real.
   - El repo es público: nunca usar pull_request ni pull_request_target, ni subir reportes, capturas o trazas. El resultado se lee en el registro, que no tiene que mostrar secretos.
   - Permisos: solo contents: read. Acciones oficiales, fijadas por su commit completo.
+
+## Respaldos
+- `npm run respaldo` copia la base REAL y las imágenes de la web en ~/respaldos/subterraneo-nocturno/<fecha_hora>/. **Lo corre el usuario: Claude no, salvo que se lo pida.** Nunca borra ni pisa respaldos.
+- Nunca dentro del proyecto: el repo es público y los mensajes de Contacto tienen datos personales. Carpetas 700 y archivos 600, sin cifrar.
+- Solo lectura: una única transacción READ ONLY. La dirección sale de .env.produccion, que lee solo este script, y el host tiene que ser ep-falling-sun-blljfyyk. Las imágenes se bajan por su dirección pública, sin token. Los errores nunca muestran el mensaje original.
+- Única excepción a "siempre Prisma": usa `pg`, para incluir también las tablas que el schema no conozca. `pg` y `sharp` van en devDependencies con la versión que traen Prisma y Next: actualizarlas juntas.
+- Contenido: datos/<Tabla>.jsonl (una fila por línea, con el texto exacto de Postgres: no pasarlo por JSON.parse para guardarlo), imagenes/, imagenes.json (dirección → archivo) y respaldo.json (columnas y tipos, cantidades, última migración, avisos). Sin IntentoLogin.
+- Las imágenes se buscan en las columnas terminadas en `Url` o `Urls`: nombrar así las nuevas. Un link que no es de nuestro Blob es solo un aviso.
+- La carpeta nace con `_INCOMPLETA` y pierde la marca solo si todo se comprobó: una con la marca no sirve como copia.
+- No incluye los PDF de Drive ni las variables de Vercel. Pendiente: el comando para restaurar.
 
 ## Datos
 - `Numero`: titulo, numero, fecha, descripcion, portadaUrl, linkCarpetaDrive (PDF o carpeta de Drive; obligatorio en el formulario, opcional en la base), linkFlipbook (opcional, FlipHTML5).
